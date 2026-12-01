@@ -1,0 +1,12 @@
+.git
+.github
+node_modules
+frontend/node_modules
+frontend/dist
+backend/__pycache__
+backend/*.db
+build
+dist
+*.dmg
+*.exe
+.DS_Store

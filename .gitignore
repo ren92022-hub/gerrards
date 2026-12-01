@@ -1,0 +1,37 @@
+# Dependencies
+node_modules/
+frontend/node_modules/
+.venv/
+venv/
+env/
+
+# Build outputs
+frontend/dist/
+build/
+dist/
+release_handoff/
+*.spec
+*.dmg
+*.exe
+*.app/
+*.tsbuildinfo
+
+# Python cache & local paper-trading SQLite DB
+__pycache__/
+.pytest_cache/
+*.py[cod]
+*$py.class
+backend/*.db
+backend/*.db-journal
+backend/*.db-wal
+backend/*.db-shm
+backend/custom_skills/
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
+.env
+.env.local

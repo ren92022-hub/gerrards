@@ -1,0 +1,248 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+
+  /* Surface & Semantic Palette (Dark-Obsidian Financial Terminal) */
+  --bg-obsidian: #040507;
+  --bg-panel: #0a0d12;
+  --bg-surface: #0e131b;
+  --bg-elevated: #141b26;
+  --border-subtle: #19202d;
+  --border-strong: #273245;
+
+  /* WCAG AA+ Foreground Hierarchy on Obsidian */
+  --fg-primary: #e6edf3;
+  --fg-secondary: #a8b4c4;
+  --fg-muted: #8491a3;
+
+  /* Market & Action Semantics */
+  --accent-up: #16c784;
+  --accent-down: #ea3943;
+  --focus-ring: #16c784;
+
+  /* Motion Curves (Emil Design-Eng: strong exponential ease-out & drawer curve) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    background-color: var(--bg-obsidian);
+    color: var(--fg-primary);
+    caret-color: var(--accent-up);
+    text-underline-offset: 3px;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  ::selection {
+    background-color: rgba(22, 199, 132, 0.28);
+    color: #ffffff;
+  }
+
+  /* Consistent WCAG 2.2 AA/AAA keyboard focus appearance across all controls */
+  :is(button, a, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  /* Tactile press feedback on every non-disabled button (150ms strong ease-out) */
+  button:not(:disabled) {
+    transition-property: color, background-color, border-color, opacity, transform;
+    transition-duration: 150ms;
+    transition-timing-function: var(--ease-out);
+  }
+
+  button:not(:disabled):active {
+    transform: scale(0.97);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle obsidian skeleton shimmer (zero layout shift) */
+.gerrards-skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(22, 29, 41, 0.85) 25%,
+    rgba(34, 44, 62, 0.85) 50%,
+    rgba(22, 29, 41, 0.85) 75%
+  );
+  background-size: 200% 100%;
+  animation: gerrards-shimmer 1.4s linear infinite;
+}
+
+@keyframes gerrards-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* Origin-aware dropdown popover entrance (scales from top-right trigger, never scale(0)) */
+.gerrards-popover {
+  transform-origin: top right;
+  opacity: 1;
+  transform: scale(1) translateY(0);
+  transition:
+    opacity 160ms var(--ease-out),
+    transform 160ms var(--ease-out);
+}
+
+@starting-style {
+  .gerrards-popover {
+    opacity: 0;
+    transform: scale(0.96) translateY(-4px);
+  }
+}
+
+/* Right-side AI Copilot drawer: GPU-composited slide-in (transform + opacity only) */
+.gerrards-drawer {
+  opacity: 1;
+  transform: translateX(0);
+  transition:
+    transform 240ms var(--ease-drawer),
+    opacity 180ms var(--ease-out);
+}
+
+@starting-style {
+  .gerrards-drawer {
+    opacity: 0.92;
+    transform: translateX(100%);
+  }
+}
+
+/* Custom ultra-thin dark terminal scrollbars */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: #07090d;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #263042;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3d4b64;
+}
+
+/* Native <dialog> modal top-layer styling & scroll containment (modern-web-guidance: dialog) */
+dialog.gerrards-dialog {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  max-width: none;
+  max-height: none;
+  transform-origin: center;
+}
+
+dialog.gerrards-dialog[open] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 1;
+  transform: scale(1);
+  transition:
+    opacity 180ms var(--ease-out),
+    transform 180ms var(--ease-out);
+}
+
+@starting-style {
+  dialog.gerrards-dialog[open] {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background: rgba(2, 4, 8, 0.78);
+  backdrop-filter: blur(4px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Accessible non-color-only active tab indicator (modern-web-guidance: tabs) */
+.gerrards-tab {
+  position: relative;
+}
+
+.gerrards-tab[aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  inset: auto 4px 0 4px;
+  border-block-end: 2px solid currentColor;
+}
+
+/* Sticky semantic Options Chain table (modern-web-guidance: responsive-table) */
+.gerrards-chain-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  container-type: inline-size;
+}
+
+.gerrards-chain-table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.gerrards-chain-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+}
+
+/* Touch-safe hover elevation only on fine pointer devices */
+@media (hover: hover) and (pointer: fine) {
+  .gerrards-card-hover {
+    transition:
+      border-color 160ms var(--ease-out),
+      background-color 160ms var(--ease-out),
+      transform 160ms var(--ease-out);
+  }
+  .gerrards-card-hover:hover {
+    transform: translateY(-1px);
+  }
+}
+
+/* Respect prefers-reduced-motion: preserve opacity clarity, disable positional/scale motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+
+  button:not(:disabled):active,
+  .gerrards-card-hover:hover {
+    transform: none !important;
+  }
+
+  .gerrards-drawer,
+  .gerrards-popover,
+  dialog.gerrards-dialog[open] {
+    transform: none !important;
+    transition: opacity 150ms ease !important;
+  }
+}
