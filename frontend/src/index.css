@@ -5,25 +5,38 @@
 :root {
   color-scheme: dark;
 
-  /* Surface & Semantic Palette (Dark-Obsidian Financial Terminal) */
-  --bg-obsidian: #040507;
-  --bg-panel: #0a0d12;
-  --bg-surface: #0e131b;
-  --bg-elevated: #141b26;
-  --border-subtle: #19202d;
-  --border-strong: #273245;
+  /* Liquid Obsidian Atelier — Surface & Depth Hierarchy */
+  --bg-obsidian: #050609;
+  --bg-panel: #0b0e15;
+  --bg-surface: #111622;
+  --bg-elevated: #171e2d;
+
+  /* Apple-Inspired Translucent Materials */
+  --glass-bg: linear-gradient(180deg, rgba(24, 30, 44, 0.56) 0%, rgba(11, 14, 21, 0.74) 100%);
+  --glass-bg-subtle: linear-gradient(180deg, rgba(20, 25, 37, 0.44) 0%, rgba(10, 13, 20, 0.64) 100%);
+  --glass-header-bg: rgba(7, 9, 14, 0.72);
+  --glass-drawer-bg: rgba(8, 11, 17, 0.82);
+  --glass-popover-bg: rgba(11, 15, 23, 0.88);
+  --glass-rim: rgba(255, 255, 255, 0.085);
+  --glass-rim-strong: rgba(255, 255, 255, 0.16);
+  --glass-specular: rgba(255, 255, 255, 0.11);
+
+  --border-subtle: #1a2130;
+  --border-strong: #283347;
 
   /* WCAG AA+ Foreground Hierarchy on Obsidian */
-  --fg-primary: #e6edf3;
-  --fg-secondary: #a8b4c4;
-  --fg-muted: #8491a3;
+  --fg-primary: #eef2f8;
+  --fg-secondary: #adb9ca;
+  --fg-muted: #8896aa;
 
   /* Market & Action Semantics */
   --accent-up: #16c784;
+  --accent-up-bright: #34e3a0;
   --accent-down: #ea3943;
+  --accent-aurora: #38bdf8;
   --focus-ring: #16c784;
 
-  /* Motion Curves (Emil Design-Eng: strong exponential ease-out & drawer curve) */
+  /* Motion Curves (Emil Design-Eng + Apple Fluid Interfaces) */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
@@ -39,6 +52,7 @@
     caret-color: var(--accent-up);
     text-underline-offset: 3px;
     -webkit-tap-highlight-color: transparent;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'ss03';
   }
 
   ::selection {
@@ -52,9 +66,9 @@
     outline-offset: 2px;
   }
 
-  /* Tactile press feedback on every non-disabled button (150ms strong ease-out) */
+  /* Instant tactile press feedback (Apple WWDC Fluid Interfaces: respond on pointer-down) */
   button:not(:disabled) {
-    transition-property: color, background-color, border-color, opacity, transform;
+    transition-property: color, background-color, border-color, opacity, transform, box-shadow;
     transition-duration: 150ms;
     transition-timing-function: var(--ease-out);
   }
@@ -68,13 +82,182 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Optical display typography & metallic silver-white finish */
+.font-display-hero {
+  font-family: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.text-metallic {
+  background: linear-gradient(180deg, #ffffff 12%, rgba(214, 224, 238, 0.78) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.text-metallic-emerald {
+  background: linear-gradient(180deg, #6ef7c0 0%, #16c784 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ============================================================================
+   ATELIER AURORA ATMOSPHERIC CANVAS (Portal & QuantLab only — never over K-lines)
+   ============================================================================ */
+.gerrards-aurora-canvas {
+  position: relative;
+  background-color: var(--bg-obsidian);
+  background-image:
+    radial-gradient(ellipse 68% 42% at 18% -6%, rgba(22, 199, 132, 0.105) 0%, transparent 62%),
+    radial-gradient(ellipse 52% 38% at 84% -8%, rgba(56, 189, 248, 0.085) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 24% at 50% 0%, rgba(255, 255, 255, 0.035) 0%, transparent 65%);
+}
+
+.gerrards-dot-grid {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
+  mask-image: radial-gradient(ellipse 75% 65% at 50% 0%, #000 10%, transparent 78%);
+  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 0%, #000 10%, transparent 78%);
+}
+
+/* ============================================================================
+   APPLE LIQUID GLASS MATERIAL HIERARCHY
+   ============================================================================ */
+.liquid-header {
+  background: var(--glass-header-bg);
+  backdrop-filter: blur(24px) saturate(185%);
+  -webkit-backdrop-filter: blur(24px) saturate(185%);
+  border-bottom: 1px solid var(--glass-rim);
+  box-shadow:
+    inset 0 -1px 0 rgba(255, 255, 255, 0.03),
+    0 12px 36px -16px rgba(0, 0, 0, 0.75);
+}
+
+.liquid-glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(22px) saturate(170%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  border: 1px solid var(--glass-rim);
+  box-shadow:
+    inset 0 1px 0 var(--glass-specular),
+    0 20px 44px -22px rgba(0, 0, 0, 0.8);
+}
+
+.liquid-card {
+  background: var(--glass-bg-subtle);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid var(--glass-rim);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 10px 26px -14px rgba(0, 0, 0, 0.72);
+}
+
+.liquid-pill {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.03) 100%);
+  backdrop-filter: blur(14px) saturate(165%);
+  -webkit-backdrop-filter: blur(14px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.liquid-pill:hover {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.05) 100%);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.liquid-pill-emerald {
+  background: linear-gradient(180deg, rgba(22, 199, 132, 0.22) 0%, rgba(22, 199, 132, 0.11) 100%);
+  backdrop-filter: blur(14px) saturate(180%);
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  border: 1px solid rgba(22, 199, 132, 0.38);
+  box-shadow:
+    inset 0 1px 0 rgba(145, 255, 211, 0.22),
+    0 6px 20px -10px rgba(22, 199, 132, 0.45);
+}
+
+.liquid-pill-emerald:hover {
+  background: linear-gradient(180deg, rgba(22, 199, 132, 0.30) 0%, rgba(22, 199, 132, 0.16) 100%);
+  border-color: rgba(52, 227, 160, 0.58);
+}
+
+.liquid-popover {
+  background: var(--glass-popover-bg);
+  backdrop-filter: blur(26px) saturate(190%);
+  -webkit-backdrop-filter: blur(26px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.13),
+    0 24px 56px -12px rgba(0, 0, 0, 0.85);
+}
+
+.liquid-drawer {
+  background: var(--glass-drawer-bg);
+  backdrop-filter: blur(32px) saturate(195%);
+  -webkit-backdrop-filter: blur(32px) saturate(195%);
+  border-left: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow:
+    inset 1px 0 0 rgba(255, 255, 255, 0.08),
+    -24px 0 64px -12px rgba(0, 0, 0, 0.82);
+}
+
+/* Luminous hair-thin aurora edge for AI Copilot & Hero accents */
+.liquid-aurora-line {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(22, 199, 132, 0.55) 28%,
+    rgba(56, 189, 248, 0.55) 68%,
+    transparent 100%
+  );
+}
+
+/* ============================================================================
+   SUBTLE SPOTLIGHT GLASS REFRACTION (Pointer-tracked sheen on fine pointers)
+   ============================================================================ */
+.liquid-spotlight {
+  position: relative;
+  overflow: hidden;
+}
+
+.liquid-spotlight::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    320px circle at var(--spot-x, 50%) var(--spot-y, 0%),
+    rgba(255, 255, 255, 0.075),
+    rgba(22, 199, 132, 0.04) 40%,
+    transparent 72%
+  );
+  transition: opacity 220ms var(--ease-out);
+  z-index: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .liquid-spotlight:hover::before {
+    opacity: 1;
+  }
+}
+
+.liquid-spotlight > * {
+  position: relative;
+  z-index: 1;
+}
+
 /* Subtle obsidian skeleton shimmer (zero layout shift) */
 .gerrards-skeleton {
   background: linear-gradient(
     90deg,
-    rgba(22, 29, 41, 0.85) 25%,
-    rgba(34, 44, 62, 0.85) 50%,
-    rgba(22, 29, 41, 0.85) 75%
+    rgba(24, 31, 46, 0.72) 25%,
+    rgba(42, 54, 77, 0.72) 50%,
+    rgba(24, 31, 46, 0.72) 75%
   );
   background-size: 200% 100%;
   animation: gerrards-shimmer 1.4s linear infinite;
@@ -111,37 +294,37 @@
   opacity: 1;
   transform: translateX(0);
   transition:
-    transform 240ms var(--ease-drawer),
+    transform 260ms var(--ease-drawer),
     opacity 180ms var(--ease-out);
 }
 
 @starting-style {
   .gerrards-drawer {
-    opacity: 0.92;
+    opacity: 0.9;
     transform: translateX(100%);
   }
 }
 
-/* Custom ultra-thin dark terminal scrollbars */
+/* Custom ultra-thin translucent scrollbars */
 ::-webkit-scrollbar {
   width: 5px;
   height: 5px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #07090d;
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #263042;
-  border-radius: 3px;
+  background: rgba(148, 163, 184, 0.22);
+  border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #3d4b64;
+  background: rgba(148, 163, 184, 0.42);
 }
 
-/* Native <dialog> modal top-layer styling & scroll containment (modern-web-guidance: dialog) */
+/* Native <dialog> modal top-layer styling & scroll containment */
 dialog.gerrards-dialog {
   padding: 0;
   border: 0;
@@ -175,13 +358,14 @@ dialog:modal {
 }
 
 dialog::backdrop {
-  background: rgba(2, 4, 8, 0.78);
-  backdrop-filter: blur(4px);
+  background: rgba(3, 5, 10, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   overflow: hidden;
   overscroll-behavior: contain;
 }
 
-/* Accessible non-color-only active tab indicator (modern-web-guidance: tabs) */
+/* Accessible non-color-only active tab indicator */
 .gerrards-tab {
   position: relative;
 }
@@ -189,11 +373,11 @@ dialog::backdrop {
 .gerrards-tab[aria-selected='true']::after {
   content: '';
   position: absolute;
-  inset: auto 4px 0 4px;
+  inset: auto 8px 0 8px;
   border-block-end: 2px solid currentColor;
 }
 
-/* Sticky semantic Options Chain table (modern-web-guidance: responsive-table) */
+/* Sticky semantic Options Chain table */
 .gerrards-chain-wrapper {
   overflow: auto;
   max-inline-size: 100%;
@@ -215,12 +399,32 @@ dialog::backdrop {
 @media (hover: hover) and (pointer: fine) {
   .gerrards-card-hover {
     transition:
-      border-color 160ms var(--ease-out),
-      background-color 160ms var(--ease-out),
-      transform 160ms var(--ease-out);
+      border-color 180ms var(--ease-out),
+      background-color 180ms var(--ease-out),
+      box-shadow 180ms var(--ease-out),
+      transform 180ms var(--ease-out);
   }
   .gerrards-card-hover:hover {
-    transform: translateY(-1px);
+    transform: translateY(-2px);
+    border-color: rgba(255, 255, 255, 0.18);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.15),
+      0 18px 36px -16px rgba(0, 0, 0, 0.82);
+  }
+}
+
+/* Apple Accessibility: prefers-reduced-transparency -> solid obsidian fallback */
+@media (prefers-reduced-transparency: reduce) {
+  .liquid-header,
+  .liquid-glass,
+  .liquid-card,
+  .liquid-pill,
+  .liquid-popover,
+  .liquid-drawer {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: #0c1018 !important;
+    border-color: #263144 !important;
   }
 }
 
@@ -237,6 +441,10 @@ dialog::backdrop {
   button:not(:disabled):active,
   .gerrards-card-hover:hover {
     transform: none !important;
+  }
+
+  .liquid-spotlight::before {
+    display: none !important;
   }
 
   .gerrards-drawer,

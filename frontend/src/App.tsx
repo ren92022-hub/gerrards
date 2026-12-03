@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from 'react';
+import { MotionConfig } from 'motion/react';
+import { Toaster, toast } from 'sonner';
 import { AiCopilotDrawer } from './components/AiCopilotDrawer';
 import { MultiChartPage } from './components/MultiChartPage';
 import { PortalPage } from './components/PortalPage';
@@ -67,16 +69,26 @@ export default function App() {
   const toggleWatchlist = (symbol: string) => {
     const s = symbol.toUpperCase().trim();
     if (!s) return;
+    const exists = watchlist.includes(s);
     setWatchlist((prev) => (prev.includes(s) ? prev.filter((x) => x !== s) : [s, ...prev]));
+    toast.success(exists ? `Removed ${s}` : `Watchlisted ${s}`, {
+      description: exists ? 'Removed from watchlist' : 'Added to live watchlist',
+      duration: 2000,
+    });
   };
 
   const toggleSimWatchlist = (symbol: string) => {
     const s = symbol.toUpperCase().trim();
     if (!s) return;
-    const next = simWatchlist.includes(s)
+    const exists = simWatchlist.includes(s);
+    const next = exists
       ? simWatchlist.filter((x) => x !== s)
       : [s, ...simWatchlist];
     persistSimWatchlist(next);
+    toast.success(exists ? `Removed ${s}` : `Added ${s}`, {
+      description: exists ? 'Removed from paper watchlist' : 'Added to paper trading watchlist',
+      duration: 2000,
+    });
   };
 
   // First time opening Paper Trading Mode: sync viewing watchlist into simWatchlist!
@@ -292,19 +304,37 @@ export default function App() {
     view.page === 'trade' ? view.symbol : view.page === 'quant' ? view.symbol : undefined;
 
   return (
-    <div className={copilotOpen ? 'xl:pr-[430px]' : undefined}>
-      {content}
-      <AiCopilotDrawer
-        open={copilotOpen}
-        onClose={() => setCopilotOpen(false)}
-        activeSymbol={activeSymbol}
-        activePage={view.page}
-        paperTradingMode={paperTradingMode}
-        pendingPrompt={copilotPendingPrompt}
-        onClearPendingPrompt={() => setCopilotPendingPrompt(null)}
-        onOpenQuantLab={() => setView({ page: 'quant', symbol: activeSymbol || 'NVDA' })}
-      />
-      <ShortcutsDialog open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
-    </div>
+    <MotionConfig reducedMotion="user">
+      <div className={copilotOpen ? 'xl:pr-[430px]' : undefined}>
+        {content}
+        <AiCopilotDrawer
+          open={copilotOpen}
+          onClose={() => setCopilotOpen(false)}
+          activeSymbol={activeSymbol}
+          activePage={view.page}
+          paperTradingMode={paperTradingMode}
+          pendingPrompt={copilotPendingPrompt}
+          onClearPendingPrompt={() => setCopilotPendingPrompt(null)}
+          onOpenQuantLab={() => setView({ page: 'quant', symbol: activeSymbol || 'NVDA' })}
+        />
+        <ShortcutsDialog open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
+        <Toaster
+          theme="dark"
+          position="bottom-right"
+          richColors
+          toastOptions={{
+            style: {
+              background: 'rgba(11, 15, 23, 0.86)',
+              backdropFilter: 'blur(22px) saturate(180%)',
+              WebkitBackdropFilter: 'blur(22px) saturate(180%)',
+              border: '1px solid rgba(255, 255, 255, 0.12)',
+              boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 18px 40px -12px rgba(0, 0, 0, 0.82)',
+              color: '#eef2f8',
+              borderRadius: '14px',
+            },
+          }}
+        />
+      </div>
+    </MotionConfig>
   );
 }

@@ -1784,11 +1784,11 @@ export const LanguageSwitcher: React.FC<{ compact?: boolean }> = ({ compact = fa
         onClick={() => window.dispatchEvent(new CustomEvent('gerrards:open-quant'))}
         title={lang === 'zh' ? '量化回测与风控实验室 (Q)' : 'Quant Backtest & Risk Lab (Q)'}
         aria-label={lang === 'zh' ? '量化实验室' : 'Quant Lab'}
-        className={`flex items-center gap-1 rounded-md border border-[#1f2633] bg-[#0c1017] font-mono font-semibold text-[#c3ccd8] transition-colors hover:border-[#16c784]/60 hover:text-[#16c784] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#16c784] ${
-          compact ? 'h-7 px-2 text-[11px]' : 'h-8 px-2.5 text-xs'
+        className={`liquid-pill flex items-center gap-1.5 rounded-full font-mono font-semibold text-[#d2dceb] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#16c784] ${
+          compact ? 'h-7 px-2.5 text-[11px]' : 'h-8 px-3 text-xs'
         }`}
       >
-        <FlaskConical aria-hidden="true" className="h-3.5 w-3.5 text-[#16c784]" />
+        <FlaskConical aria-hidden="true" className="h-3.5 w-3.5 text-[#34e3a0]" />
         <span className="hidden sm:inline">{lang === 'zh' ? '量化' : 'Quant'}</span>
       </button>
 
@@ -1797,8 +1797,8 @@ export const LanguageSwitcher: React.FC<{ compact?: boolean }> = ({ compact = fa
         onClick={() => window.dispatchEvent(new CustomEvent('gerrards:toggle-copilot'))}
         title={lang === 'zh' ? 'AI 量化技能侧栏 (A / ⌘J)' : 'AI Quant Copilot & Skills (A / ⌘J)'}
         aria-label={lang === 'zh' ? 'AI 助手侧栏' : 'AI Quant Copilot'}
-        className={`flex items-center gap-1 rounded-md border border-[#16c784]/45 bg-[#16c784]/12 font-mono font-semibold text-[#16c784] transition-colors hover:bg-[#16c784]/20 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#16c784] ${
-          compact ? 'h-7 px-2 text-[11px]' : 'h-8 px-2.5 text-xs'
+        className={`liquid-pill-emerald flex items-center gap-1.5 rounded-full font-mono font-semibold text-[#4ef0b2] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#16c784] ${
+          compact ? 'h-7 px-2.5 text-[11px]' : 'h-8 px-3 text-xs'
         }`}
       >
         <Bot aria-hidden="true" className="h-3.5 w-3.5" />
@@ -1810,7 +1810,7 @@ export const LanguageSwitcher: React.FC<{ compact?: boolean }> = ({ compact = fa
         onClick={() => window.dispatchEvent(new CustomEvent('gerrards:open-shortcuts'))}
         title={`${t('shortcutsBtn')} (?)`}
         aria-label={t('shortcutsTitle')}
-        className={`flex items-center justify-center rounded-md border border-[#1f2633] bg-[#0c1017] text-[#848e9c] transition-colors hover:border-[#16c784]/60 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#16c784] ${
+        className={`liquid-pill flex items-center justify-center rounded-full text-[#95a4ba] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#16c784] ${
           compact ? 'h-7 w-7' : 'h-8 w-8'
         }`}
       >
@@ -1822,17 +1822,17 @@ export const LanguageSwitcher: React.FC<{ compact?: boolean }> = ({ compact = fa
           type="button"
           onClick={() => setOpen((v) => !v)}
           title="Switch Language"
-          className={`flex items-center gap-1 rounded-md border border-[#1f2633] bg-[#0c1017] font-mono font-semibold text-[#c3ccd8] transition-colors hover:border-[#16c784]/60 hover:text-white ${
-            compact ? 'h-7 px-2 text-[11px]' : 'h-8 px-2.5 text-xs'
+          className={`liquid-pill flex items-center gap-1 rounded-full font-mono font-semibold text-[#d2dceb] hover:text-white ${
+            compact ? 'h-7 px-2.5 text-[11px]' : 'h-8 px-3 text-xs'
           }`}
         >
-          <Globe className="h-3.5 w-3.5 text-[#16c784]" />
+          <Globe className="h-3.5 w-3.5 text-[#34e3a0]" />
           <span>{current.short}</span>
-          <ChevronDown className="h-3 w-3 text-[#8491a3]" aria-hidden="true" />
+          <ChevronDown className="h-3 w-3 text-[#8896aa]" aria-hidden="true" />
         </button>
 
         {open && (
-          <div className="gerrards-popover absolute right-0 top-full z-50 mt-1.5 w-40 overflow-hidden rounded-lg border border-[#242c3b] bg-[#0b0f16] py-1 shadow-[0_14px_36px_rgba(0,0,0,0.7)]">
+          <div className="gerrards-popover liquid-popover absolute right-0 top-full z-50 mt-2 w-40 overflow-hidden rounded-2xl p-1">
             {LANGUAGES.map((opt) => {
               const active = opt.code === lang;
               return (
@@ -1843,14 +1843,14 @@ export const LanguageSwitcher: React.FC<{ compact?: boolean }> = ({ compact = fa
                     setLang(opt.code);
                     setOpen(false);
                   }}
-                  className={`flex w-full items-center justify-between px-3 py-1.5 text-left text-xs transition-colors ${
+                  className={`flex w-full items-center justify-between rounded-xl px-3 py-1.5 text-left text-xs transition-colors ${
                     active
-                      ? 'bg-[#16c784]/15 font-semibold text-[#16c784]'
-                      : 'text-[#c3ccd8] hover:bg-[#141a25] hover:text-white'
+                      ? 'bg-[#16c784]/18 font-semibold text-[#34e3a0]'
+                      : 'text-[#cfd9e8] hover:bg-white/[0.07] hover:text-white'
                   }`}
                 >
                   <span>{opt.nativeName}</span>
-                  {active && <Check className="h-3.5 w-3.5 text-[#16c784]" />}
+                  {active && <Check className="h-3.5 w-3.5 text-[#34e3a0]" />}
                 </button>
               );
             })}

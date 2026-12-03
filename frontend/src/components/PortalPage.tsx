@@ -1,15 +1,19 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { motion } from 'motion/react';
 import {
   ArrowDownRight,
   ArrowUpRight,
+  Bot,
   ChevronLeft,
   ChevronRight,
   Coins,
   Flame,
+  FlaskConical,
   LayoutGrid,
   LogOut,
   Plus,
   RefreshCw,
+  Sparkles,
   Star,
   TrendingUp,
   Wallet,
@@ -24,6 +28,7 @@ import {
   formatPrice,
   formatSignedPrice,
 } from '../utils/format';
+import { LiquidSegmentedTabs, SpotlightCard } from './LiquidPrimitives';
 import { GsLogo } from './Logo';
 import { SearchBar } from './SearchBar';
 import { Sparkline } from './Sparkline';
@@ -208,14 +213,38 @@ export const PortalPage: React.FC<PortalPageProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [totalIndexPages]);
 
+  // Live market breadth computed strictly from real loaded market feeds
+  const marketBreadth = useMemo(() => {
+    const sample: Quote[] = [
+      ...(portal?.stocks.all ?? portal?.stocks.popular ?? []),
+      ...(portal?.crypto.all ?? portal?.crypto.popular ?? []),
+      ...(portal?.commodities?.all ?? portal?.commodities?.popular ?? []),
+    ];
+    const seen = new Set<string>();
+    let upCount = 0;
+    let total = 0;
+    for (const item of sample) {
+      if (seen.has(item.symbol)) continue;
+      seen.add(item.symbol);
+      total += 1;
+      if (item.change_pct >= 0) upCount += 1;
+    }
+    const downCount = Math.max(0, total - upCount);
+    const upPct = total > 0 ? Math.round((upCount / total) * 100) : 50;
+    return { total, upCount, downCount, upPct };
+  }, [portal]);
+
+  const featuredBenchmarks = allIndices.slice(0, 3);
+  const isZh = lang === 'zh';
+
   // Clean market rows with zero-CLS obsidian skeletons during initial load
   const renderMoverRows = (items: Quote[], limit: number) => {
     if (loading && items.length === 0) {
       return (
-        <div className="divide-y divide-[#131822]">
+        <div className="divide-y divide-white/[0.05]">
           {Array.from({ length: limit }).map((_, idx) => (
-            <div key={idx} className="flex items-center justify-between px-4 py-2.5">
-              <div className="flex items-center gap-2.5">
+            <div key={idx} className="flex items-center justify-between px-5 py-3">
+              <div className="flex items-center gap-3">
                 <div className="h-3.5 w-3.5 rounded gerrards-skeleton" />
                 <div className="space-y-1.5">
                   <div className="h-3.5 w-16 rounded gerrards-skeleton" />
@@ -227,7 +256,7 @@ export const PortalPage: React.FC<PortalPageProps> = ({
                   <div className="ml-auto h-3.5 w-16 rounded gerrards-skeleton" />
                   <div className="ml-auto h-2.5 w-12 rounded gerrards-skeleton" />
                 </div>
-                <div className="h-6 w-[68px] rounded gerrards-skeleton" />
+                <div className="h-6 w-[72px] rounded-full gerrards-skeleton" />
               </div>
             </div>
           ))}
@@ -236,7 +265,7 @@ export const PortalPage: React.FC<PortalPageProps> = ({
     }
 
     return (
-      <div className="divide-y divide-[#131822]">
+      <div className="divide-y divide-white/[0.045]">
         {items.slice(0, limit).map((item) => {
           const up = item.change_pct >= 0;
           const starred = watchlist.includes(item.symbol);
@@ -252,9 +281,9 @@ export const PortalPage: React.FC<PortalPageProps> = ({
                   onSelectSymbol(item.symbol);
                 }
               }}
-              className="group flex cursor-pointer items-center justify-between px-4 py-2.5 transition-colors duration-150 hover:bg-[#111621]"
+              className="group flex cursor-pointer items-center justify-between px-5 py-3 transition-colors duration-150 hover:bg-white/[0.045]"
             >
-              <div className="flex items-center gap-2.5 min-w-0">
+              <div className="flex items-center gap-3 min-w-0">
                 <button
                   type="button"
                   onClick={(e) => {
@@ -263,39 +292,39 @@ export const PortalPage: React.FC<PortalPageProps> = ({
                   }}
                   title={starred ? t('removeWatchlist') : t('addWatchlist')}
                   aria-label={starred ? `${t('removeWatchlist')} ${item.symbol}` : `${t('addWatchlist')} ${item.symbol}`}
-                  className="text-[#7b8799] transition-colors hover:text-amber-400"
+                  className="text-[#7b899e] transition-colors hover:text-amber-400"
                 >
                   <Star className={`h-3.5 w-3.5 ${starred ? 'fill-amber-400 text-amber-400' : ''}`} />
                 </button>
                 <div className="min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <span className="font-mono text-xs font-bold text-white group-hover:text-[#16c784]">
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-[13px] font-semibold tracking-tight text-white transition-colors group-hover:text-[#34e3a0]">
                       {item.symbol}
                     </span>
-                    <span className="hidden xl:inline text-[10px] text-[#8491a3]">
+                    <span className="hidden xl:inline rounded-full border border-white/[0.07] bg-white/[0.03] px-1.5 py-0.5 font-mono text-[9.5px] text-[#8c9ab0]">
                       {item.exchange}
                     </span>
                   </div>
-                  <div className="truncate text-[11px] text-[#95a2b5] max-w-[190px]">
+                  <div className="mt-0.5 truncate text-[11.5px] text-[#97a6bc] max-w-[200px]">
                     {formatAssetName(item)}
                   </div>
                 </div>
               </div>
 
-              <div className="flex items-center gap-3 font-mono tabular-nums shrink-0">
+              <div className="flex items-center gap-3.5 font-mono tabular-nums shrink-0">
                 <div className="text-right">
-                  <div className="text-xs font-semibold text-white">${formatPrice(item.price)}</div>
-                  <div className="text-[10px] text-[#8491a3]">
+                  <div className="text-[13px] font-semibold text-white">${formatPrice(item.price)}</div>
+                  <div className="text-[10px] text-[#8896aa]">
                     {item.market_cap && item.market_cap !== '—'
                       ? `${t('mcapPrefix')} ${item.market_cap}`
                       : `Vol ${formatCompactNumber(item.volume_24h)}`}
                   </div>
                 </div>
                 <span
-                  className={`inline-flex min-w-[68px] items-center justify-end gap-0.5 rounded px-2 py-1 text-[11px] font-bold ${
+                  className={`inline-flex min-w-[74px] items-center justify-end gap-0.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${
                     up
-                      ? 'bg-[#16c784]/15 text-[#16c784]'
-                      : 'bg-[#ea3943]/15 text-[#ea3943]'
+                      ? 'border-[#16c784]/25 bg-[#16c784]/12 text-[#34e3a0]'
+                      : 'border-[#ea3943]/25 bg-[#ea3943]/12 text-[#ff6b74]'
                   }`}
                 >
                   {up ? (
@@ -314,13 +343,19 @@ export const PortalPage: React.FC<PortalPageProps> = ({
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#040507] text-[#e6edf3]">
-      {/* 1. Top Portal Header: Digital Gs Logo + Gerrard's ONLY in Portal Top-Left */}
-      <header className="sticky top-0 z-30 border-b border-[#191f2a] bg-[#06080d]/95 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-[1520px] items-center justify-between gap-4 px-5">
+    <div className="gerrards-aurora-canvas min-h-screen w-full text-[#eef2f8]">
+      {/* Subtle architectural dot grid fading into obsidian */}
+      <div
+        aria-hidden="true"
+        className="gerrards-dot-grid pointer-events-none absolute inset-x-0 top-0 h-[440px]"
+      />
+
+      {/* 1. Floating Translucent Apple Liquid Header */}
+      <header className="liquid-header sticky top-0 z-30">
+        <div className="mx-auto flex h-16 max-w-[1520px] items-center justify-between gap-4 px-5">
           <GsLogo showWordmark size="md" onClick={loadAll} />
 
-          {/* Global Ticker Search */}
+          {/* Global Spotlight Search Capsule */}
           <div className="flex-1 flex justify-center">
             <SearchBar
               inputRef={searchInputRef}
@@ -330,20 +365,20 @@ export const PortalPage: React.FC<PortalPageProps> = ({
             />
           </div>
 
-          {/* Right Navigation, Language Switcher & Paper Trading Mode Toggle */}
+          {/* Right Navigation Pills, Language Switcher & Paper Trading Mode Toggle */}
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={onOpenMultiChart}
-              className="flex items-center gap-1.5 rounded-md border border-[#222a38] bg-[#0d1118] px-3 py-1.5 text-xs font-semibold text-[#d6dde6] transition-colors hover:border-[#16c784]/70 hover:text-[#16c784]"
+              className="liquid-pill flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-[#dde6f3] hover:text-white"
             >
-              <LayoutGrid className="h-3.5 w-3.5 text-[#16c784]" />
+              <LayoutGrid className="h-3.5 w-3.5 text-[#34e3a0]" />
               <span>{t('multiChart')}</span>
             </button>
 
             {paperTradingMode && portfolio && (
-              <div className="hidden xl:flex items-center gap-2 rounded-md border border-[#16c784]/35 bg-[#16c784]/10 px-3 py-1.5 font-mono text-xs tabular-nums">
-                <span className="text-[10px] uppercase tracking-wider text-[#16c784]">
+              <div className="hidden xl:flex h-8 items-center gap-2 rounded-full border border-[#16c784]/35 bg-[#16c784]/12 px-3.5 font-mono text-xs tabular-nums shadow-[inset_0_1px_0_rgba(145,255,211,0.2)]">
+                <span className="text-[10px] uppercase tracking-wider text-[#34e3a0]">
                   {t('simEquity')}
                 </span>
                 <span className="font-bold text-white">
@@ -351,7 +386,7 @@ export const PortalPage: React.FC<PortalPageProps> = ({
                 </span>
                 <span
                   className={`text-[11px] font-semibold ${
-                    portfolio.total_return >= 0 ? 'text-[#16c784]' : 'text-[#ea3943]'
+                    portfolio.total_return >= 0 ? 'text-[#34e3a0]' : 'text-[#ff6b74]'
                   }`}
                 >
                   {formatPct(portfolio.total_return_pct)}
@@ -362,10 +397,10 @@ export const PortalPage: React.FC<PortalPageProps> = ({
             <button
               type="button"
               onClick={onTogglePaperTrading}
-              className={`flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-semibold transition-colors ${
+              className={`flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-medium ${
                 paperTradingMode
-                  ? 'border-[#ea3943]/50 bg-[#ea3943]/15 text-[#ea3943] hover:bg-[#ea3943]/25'
-                  : 'border-[#222a38] bg-[#0d1118] text-[#d6dde6] hover:border-[#16c784]/70 hover:text-[#16c784]'
+                  ? 'border border-[#ea3943]/45 bg-[#ea3943]/15 text-[#ff7b83] shadow-[inset_0_1px_0_rgba(255,179,184,0.16)] hover:bg-[#ea3943]/25'
+                  : 'liquid-pill text-[#dde6f3] hover:text-white'
               }`}
             >
               {paperTradingMode ? (
@@ -375,7 +410,7 @@ export const PortalPage: React.FC<PortalPageProps> = ({
                 </>
               ) : (
                 <>
-                  <Wallet className="h-3.5 w-3.5 text-[#16c784]" />
+                  <Wallet className="h-3.5 w-3.5 text-[#34e3a0]" />
                   <span>{t('paperTrading')}</span>
                 </>
               )}
@@ -387,34 +422,204 @@ export const PortalPage: React.FC<PortalPageProps> = ({
               type="button"
               onClick={loadAll}
               title={t('refresh')}
-              className="flex h-8 w-8 items-center justify-center rounded-md border border-[#1c222e] bg-[#0b0e14] text-[#848e9c] transition-colors hover:border-[#323d52] hover:text-white"
+              aria-label={t('refresh')}
+              className="liquid-pill flex h-8 w-8 items-center justify-center rounded-full text-[#95a4ba] hover:text-white"
             >
-              <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin text-[#16c784]' : ''}`} />
+              <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin text-[#34e3a0]' : ''}`} />
             </button>
           </div>
         </div>
       </header>
 
-      {/* 2. Paginated Global Market Indices Strip (Page 1: 6 Primary Indices -> Right Arrow -> Page 2: 6 Secondary/Intl Indices) */}
-      <section className="border-b border-[#171c26] bg-[#080b10]">
-        <div className="mx-auto max-w-[1520px] px-5 py-3">
-          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+      <main className="relative z-10 mx-auto max-w-[1520px] space-y-6 px-5 pt-6 pb-8">
+        {/* 2. Asymmetric Editorial Market Pulse Hero Bento (Apple Liquid + Swiss Editorial + Atelier Aurora) */}
+        <motion.section
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.36, ease: [0.23, 1, 0.32, 1] }}
+          className="grid grid-cols-1 gap-4 lg:grid-cols-12"
+        >
+          {/* Left Hero Narrative & Quick-Jump Deck */}
+          <SpotlightCard
+            variant="glass"
+            interactive={false}
+            className="flex flex-col justify-between p-6 lg:col-span-7"
+          >
+            <div>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#16c784]/30 bg-[#16c784]/10 px-2.5 py-1 font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#34e3a0]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#34e3a0]" />
+                  {isZh ? '多资产实时视野' : 'LIVE MULTI-ASSET PULSE'}
+                </span>
+                {marketBreadth.total > 0 && (
+                  <span className="inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 font-mono text-[10.5px] text-[#9fb0c7] tabular-nums">
+                    <span className="text-[#34e3a0]">{marketBreadth.upCount} ▲</span>
+                    <span className="text-white/20">/</span>
+                    <span className="text-[#ff6b74]">{marketBreadth.downCount} ▼</span>
+                    <span className="hidden sm:inline text-[#7f90a8]">
+                      ({marketBreadth.upPct}% {isZh ? '上涨宽度' : 'Breadth'})
+                    </span>
+                  </span>
+                )}
+              </div>
+
+              <h1 className="font-display-hero text-metallic mt-4 text-2xl font-semibold sm:text-[32px]">
+                {isZh
+                  ? '全球股市、加密与大宗期货，一目了然'
+                  : 'Global Markets, Distilled in Liquid Clarity.'}
+              </h1>
+              <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-[#9aa8be]">
+                {isZh
+                  ? '全历史 K 线、主流 ETF 穿透成分、公开 RSS 资讯直达、零未来函数量化回测与 BYOK AI 技能引擎——在同一块静谧玻璃桌面协同运行。'
+                  : 'Full-history candlesticks, ETF constituent breakdowns, zero-lookahead quant backtesting, portfolio VaR stress tests, and BYOK AI Skills in one fluid obsidian workspace.'}
+              </p>
+            </div>
+
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.07] pt-4">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="mr-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#7f90a8]">
+                  {isZh ? '直达焦点' : 'Quick Jump'}
+                </span>
+                {['NVDA', 'QQQ', 'SPY', 'BTCUSDT', 'XAUUSD'].map((ticker) => (
+                  <button
+                    key={ticker}
+                    type="button"
+                    onClick={() => onSelectSymbol(ticker)}
+                    className="liquid-pill rounded-full px-2.5 py-1 font-mono text-[11px] font-semibold text-[#dce5f2] hover:border-[#16c784]/50 hover:text-[#34e3a0]"
+                  >
+                    {ticker}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => window.dispatchEvent(new CustomEvent('gerrards:open-quant'))}
+                  className="liquid-pill flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-[#dce5f2] hover:text-white"
+                >
+                  <FlaskConical className="h-3.5 w-3.5 text-[#34e3a0]" aria-hidden="true" />
+                  <span>{isZh ? '量化实验室' : 'Quant Lab'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => window.dispatchEvent(new CustomEvent('gerrards:toggle-copilot'))}
+                  className="liquid-pill-emerald flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-[#5bf4bb] hover:text-white"
+                >
+                  <Bot className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{isZh ? '唤醒 AI 分析师' : 'Ask AI Analyst'}</span>
+                </button>
+              </div>
+            </div>
+          </SpotlightCard>
+
+          {/* Right Bento: Macro Benchmark Spotlight + Live Breadth Meter */}
+          <SpotlightCard
+            variant="glass"
+            interactive={false}
+            className="flex flex-col justify-between p-5 lg:col-span-5"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Sparkles className="h-3.5 w-3.5 text-[#34e3a0]" aria-hidden="true" />
+                <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#95a4ba]">
+                  {isZh ? '核心基准速览' : 'BENCHMARK SNAPSHOT'}
+                </span>
+              </div>
+              <span className="font-mono text-[10px] text-[#7f90a8]">
+                {allIndices.length || 12} {isZh ? '全球指数实时联动' : 'Global Indices'}
+              </span>
+            </div>
+
+            <div className="mt-3 space-y-2">
+              {featuredBenchmarks.length > 0
+                ? featuredBenchmarks.map((idx) => {
+                    const up = idx.change_pct >= 0;
+                    return (
+                      <button
+                        key={idx.symbol}
+                        type="button"
+                        onClick={() => onSelectSymbol(idx.symbol)}
+                        className="group flex w-full items-center justify-between gap-3 rounded-2xl border border-white/[0.06] bg-white/[0.025] px-3.5 py-2.5 text-left transition-colors hover:border-white/[0.15] hover:bg-white/[0.055]"
+                      >
+                        <div className="min-w-0">
+                          <div className="truncate font-display text-[13.5px] font-semibold text-white group-hover:text-[#34e3a0]">
+                            {idx.display ?? idx.name}
+                          </div>
+                          <div className="truncate text-[10.5px] text-[#8896aa]">
+                            {formatIndexSub(idx)}
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-3 shrink-0">
+                          <Sparkline data={idx.sparkline} positive={up} width={58} height={22} />
+                          <div className="text-right font-mono tabular-nums min-w-[78px]">
+                            <div className="text-[13px] font-semibold text-white">
+                              {formatPrice(idx.price)}
+                            </div>
+                            <div
+                              className={`text-[11px] font-semibold ${
+                                up ? 'text-[#34e3a0]' : 'text-[#ff6b74]'
+                              }`}
+                            >
+                              {formatPct(idx.change_pct)}
+                            </div>
+                          </div>
+                        </div>
+                      </button>
+                    );
+                  })
+                : Array.from({ length: 3 }).map((_, i) => (
+                    <div
+                      key={i}
+                      className="h-[54px] rounded-2xl border border-white/[0.06] gerrards-skeleton"
+                    />
+                  ))}
+            </div>
+
+            {/* Live Market Breadth Visual Bar */}
+            <div className="mt-3.5 pt-3 border-t border-white/[0.06]">
+              <div className="mb-1.5 flex items-center justify-between font-mono text-[10px] text-[#8c9ab0] tabular-nums">
+                <span>{isZh ? '当前市场涨跌分布' : 'Session Advancing vs Declining'}</span>
+                <span>
+                  <strong className="text-[#34e3a0]">{marketBreadth.upPct}%</strong>
+                  {' / '}
+                  <strong className="text-[#ff6b74]">{100 - marketBreadth.upPct}%</strong>
+                </span>
+              </div>
+              <div className="flex h-1.5 w-full overflow-hidden rounded-full bg-white/[0.07]">
+                <div
+                  className="h-full rounded-l-full bg-gradient-to-r from-[#16c784] to-[#34e3a0] transition-[width] duration-300"
+                  style={{ width: `${marketBreadth.upPct}%` }}
+                />
+                <div
+                  className="h-full rounded-r-full bg-gradient-to-r from-[#ea3943]/80 to-[#ff6b74] transition-[width] duration-300"
+                  style={{ width: `${100 - marketBreadth.upPct}%` }}
+                />
+              </div>
+            </div>
+          </SpotlightCard>
+        </motion.section>
+
+        {/* 3. Paginated Global Market Indices Strip (12 Global Benchmarks in Sculpted Liquid Tiles) */}
+        <section className="liquid-glass rounded-3xl p-4 sm:p-5">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
-              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#8b98ab]">
+              <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#95a4ba]">
                 {t('globalIndicesTitle')}
               </span>
-              <span className="rounded border border-[#1d2534] bg-[#0d1118] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#16c784]">
+              <span className="rounded-full border border-[#16c784]/30 bg-[#16c784]/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#34e3a0]">
                 {safeIndicesPage === 0 ? t('indicesPage1Label') : t('indicesPage2Label')}
               </span>
             </div>
 
             <div className="flex items-center gap-3">
-              <span className="hidden md:inline font-mono text-[10px] text-[#8491a3]">
+              <span className="hidden md:inline font-mono text-[10.5px] text-[#8896aa]">
                 {t('indicesHint')}
               </span>
               {totalIndexPages > 1 && (
-                <div className="flex items-center gap-1.5">
-                  <div className="flex items-center gap-1">
+                <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1.5">
                     {Array.from({ length: totalIndexPages }).map((_, i) => (
                       <button
                         key={i}
@@ -423,13 +628,13 @@ export const PortalPage: React.FC<PortalPageProps> = ({
                         aria-label={`Indices Page ${i + 1}`}
                         className={`h-1.5 rounded-full transition-[width,background-color] duration-200 ${
                           safeIndicesPage === i
-                            ? 'w-5 bg-[#16c784]'
-                            : 'w-1.5 bg-[#2d384c] hover:bg-[#5b6c88]'
+                            ? 'w-6 bg-[#34e3a0]'
+                            : 'w-1.5 bg-white/20 hover:bg-white/40'
                         }`}
                       />
                     ))}
                   </div>
-                  <span className="font-mono text-[10px] text-[#95a2b5] tabular-nums">
+                  <span className="font-mono text-[10.5px] text-[#95a4ba] tabular-nums">
                     {safeIndicesPage + 1}/{totalIndexPages}
                   </span>
                 </div>
@@ -437,56 +642,61 @@ export const PortalPage: React.FC<PortalPageProps> = ({
             </div>
           </div>
 
-          <div className="flex items-stretch gap-2">
-            {/* Left Arrow Button */}
+          <div className="flex items-stretch gap-2.5">
             {totalIndexPages > 1 && (
               <button
                 type="button"
                 onClick={goPrevIndices}
                 title={t('prevPage')}
                 aria-label={t('prevPage')}
-                className="flex w-8 shrink-0 items-center justify-center rounded-lg border border-[#1a202c] bg-[#0c1017] text-[#95a2b5] transition-colors duration-150 hover:border-[#16c784]/60 hover:bg-[#111722] hover:text-[#16c784]"
+                className="liquid-pill flex w-9 shrink-0 items-center justify-center rounded-2xl text-[#95a4ba] hover:border-[#16c784]/50 hover:text-[#34e3a0]"
               >
                 <ChevronLeft className="h-4 w-4" aria-hidden="true" />
               </button>
             )}
 
-            {/* 6-Column Index Cards */}
-            <div className="grid flex-1 grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
+            <div className="grid flex-1 grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
               {visibleIndices.map((idx) => {
                 const up = idx.change_pct >= 0;
                 return (
-                  <button
+                  <SpotlightCard
                     key={idx.symbol}
-                    type="button"
+                    role="button"
+                    tabIndex={0}
                     onClick={() => onSelectSymbol(idx.symbol)}
-                    className="gerrards-card-hover group flex flex-col justify-between rounded-lg border border-[#1a202c] bg-[#0c1017] p-3 text-left hover:border-[#2e384b] hover:bg-[#10151f]"
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        onSelectSymbol(idx.symbol);
+                      }
+                    }}
+                    className="group flex cursor-pointer flex-col justify-between p-3.5 text-left"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <div className="truncate font-mono text-xs font-bold text-white group-hover:text-[#16c784]">
+                        <div className="truncate font-display text-[13px] font-semibold text-white transition-colors group-hover:text-[#34e3a0]">
                           {idx.display ?? idx.name}
                         </div>
-                        <div className="truncate text-[10px] text-[#8491a3]">
+                        <div className="truncate text-[10px] text-[#8896aa]">
                           {formatIndexSub(idx)}
                         </div>
                       </div>
-                      <Sparkline data={idx.sparkline} positive={up} width={60} height={24} />
+                      <Sparkline data={idx.sparkline} positive={up} width={56} height={22} />
                     </div>
 
-                    <div className="mt-2.5 flex items-baseline justify-between font-mono tabular-nums">
-                      <span className="text-sm font-bold text-white">
+                    <div className="mt-3 flex items-baseline justify-between font-mono tabular-nums">
+                      <span className="text-[14.5px] font-semibold text-white">
                         {formatPrice(idx.price)}
                       </span>
                       <span
-                        className={`text-xs font-bold ${
-                          up ? 'text-[#16c784]' : 'text-[#ea3943]'
+                        className={`text-xs font-semibold ${
+                          up ? 'text-[#34e3a0]' : 'text-[#ff6b74]'
                         }`}
                       >
                         {formatPct(idx.change_pct)}
                       </span>
                     </div>
-                  </button>
+                  </SpotlightCard>
                 );
               })}
 
@@ -494,50 +704,49 @@ export const PortalPage: React.FC<PortalPageProps> = ({
                 Array.from({ length: 6 }).map((_, i) => (
                   <div
                     key={i}
-                    className="h-[84px] rounded-lg border border-[#181e29] gerrards-skeleton"
+                    className="h-[92px] rounded-2xl border border-white/[0.06] gerrards-skeleton"
                   />
                 ))}
             </div>
 
-            {/* Right Arrow Button */}
             {totalIndexPages > 1 && (
               <button
                 type="button"
                 onClick={goNextIndices}
                 title={t('nextPage')}
                 aria-label={t('nextPage')}
-                className="flex w-8 shrink-0 items-center justify-center rounded-lg border border-[#1a202c] bg-[#0c1017] text-[#95a2b5] transition-colors duration-150 hover:border-[#16c784]/60 hover:bg-[#111722] hover:text-[#16c784]"
+                className="liquid-pill flex w-9 shrink-0 items-center justify-center rounded-2xl text-[#95a4ba] hover:border-[#16c784]/50 hover:text-[#34e3a0]"
               >
                 <ChevronRight className="h-4 w-4" aria-hidden="true" />
               </button>
             )}
           </div>
-        </div>
-      </section>
+        </section>
 
-      <main className="mx-auto max-w-[1520px] space-y-6 px-5 py-6">
-        {/* 3. PRIORITY HERO SECTION: Watchlist */}
-        <section className="rounded-xl border border-[#1d2432] bg-[#090c12] p-5 shadow-[0_8px_32px_rgba(0,0,0,0.45)]">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-7 w-7 items-center justify-center rounded-md bg-amber-500/15 text-amber-400">
-                <Star className="h-4 w-4 fill-amber-400" />
+        {/* 4. Sculpted Liquid Glass Watchlist Bento */}
+        <section className="liquid-glass rounded-3xl p-5 sm:p-6">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="flex h-9 w-9 items-center justify-center rounded-2xl border border-amber-400/25 bg-amber-400/12 text-amber-300 shadow-[inset_0_1px_0_rgba(253,230,138,0.2)]">
+                <Star className="h-4 w-4 fill-amber-300" />
               </div>
               <div>
-                <div className="flex items-center gap-2">
-                  <h2 className="text-base font-bold text-white">{t('myWatchlist')}</h2>
-                  <span className="rounded bg-[#151b26] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#a8b4c4]">
+                <div className="flex items-center gap-2.5">
+                  <h2 className="font-display text-lg font-semibold tracking-tight text-white">
+                    {t('myWatchlist')}
+                  </h2>
+                  <span className="rounded-full border border-white/[0.09] bg-white/[0.04] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#b3c0d4]">
                     {watchlist.length} {t('assetsCount')}
                   </span>
                 </div>
-                <p className="text-[11px] text-[#8b98ab]">{t('watchlistDesc')}</p>
+                <p className="text-xs text-[#8f9eb4]">{t('watchlistDesc')}</p>
               </div>
             </div>
 
             <button
               type="button"
               onClick={() => searchInputRef.current?.focus()}
-              className="flex items-center gap-1.5 rounded-md border border-[#252e3f] bg-[#10151f] px-3 py-1.5 text-xs font-medium text-[#d6dde6] transition-colors hover:border-[#16c784] hover:text-[#16c784]"
+              className="liquid-pill flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium text-[#dde6f3] hover:border-[#16c784]/50 hover:text-[#34e3a0]"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{t('searchAddWatchlist')}</span>
@@ -545,154 +754,148 @@ export const PortalPage: React.FC<PortalPageProps> = ({
           </div>
 
           {watchlist.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-[#242c3b] py-10 text-center">
-              <Star className="mb-2 h-6 w-6 text-[#6b788c]" aria-hidden="true" />
-              <p className="text-sm text-[#a8b4c4]">{t('emptyWatchlistTitle')}</p>
-              <p className="mt-1 text-xs text-[#8491a3]">{t('emptyWatchlistHint')}</p>
+            <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-white/[0.12] bg-white/[0.02] py-12 text-center">
+              <Star className="mb-2.5 h-6 w-6 text-[#73839b]" aria-hidden="true" />
+              <p className="font-display text-sm font-medium text-[#b5c2d4]">{t('emptyWatchlistTitle')}</p>
+              <p className="mt-1 text-xs text-[#8896aa]">{t('emptyWatchlistHint')}</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {loading && watchlistQuotes.length === 0 &&
                 watchlist.slice(0, 8).map((sym) => (
                   <div
                     key={sym}
-                    className="h-[118px] rounded-lg border border-[#1b222e] gerrards-skeleton"
+                    className="h-[132px] rounded-2xl border border-white/[0.06] gerrards-skeleton"
                   />
                 ))}
-              {watchlistQuotes.map((q) => {
+              {watchlistQuotes.map((q, idx) => {
                 const up = q.change_pct >= 0;
+                // Shrinking wave delay capped under 200ms (Emil choreograph: non-uniform, never delays clicks)
+                const waveDelay = Math.min(idx, 6) * 0.028;
                 return (
-                  <div
+                  <motion.div
                     key={q.symbol}
-                    role="button"
-                    tabIndex={0}
-                    onClick={() => onSelectSymbol(q.symbol)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        onSelectSymbol(q.symbol);
-                      }
-                    }}
-                    className="gerrards-card-hover group relative flex cursor-pointer flex-col justify-between rounded-lg border border-[#1b222e] bg-[#0d1118] p-4 hover:border-[#16c784]/55 hover:bg-[#111722]"
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.28, delay: waveDelay, ease: [0.23, 1, 0.32, 1] }}
                   >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono text-base font-bold tracking-tight text-white group-hover:text-[#16c784]">
-                            {q.symbol}
-                          </span>
-                          <span
-                            className={`rounded px-1.5 py-0.5 font-mono text-[9px] font-semibold ${
-                              q.asset_type === 'crypto'
-                                ? 'bg-amber-500/15 text-amber-400'
-                                : q.asset_type === 'commodity'
-                                  ? 'bg-emerald-500/15 text-emerald-300'
-                                  : 'bg-sky-500/15 text-sky-400'
-                            }`}
-                          >
-                            {q.exchange}
-                          </span>
+                    <SpotlightCard
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => onSelectSymbol(q.symbol)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          onSelectSymbol(q.symbol);
+                        }
+                      }}
+                      className="group relative flex h-full cursor-pointer flex-col justify-between p-4"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="font-mono text-[15px] font-bold tracking-tight text-white transition-colors group-hover:text-[#34e3a0]">
+                              {q.symbol}
+                            </span>
+                            <span
+                              className={`rounded-full border px-2 py-0.5 font-mono text-[9.5px] font-semibold ${
+                                q.asset_type === 'crypto'
+                                  ? 'border-amber-400/25 bg-amber-400/12 text-amber-300'
+                                  : q.asset_type === 'commodity'
+                                    ? 'border-emerald-400/25 bg-emerald-400/12 text-emerald-300'
+                                    : 'border-sky-400/25 bg-sky-400/12 text-sky-300'
+                              }`}
+                            >
+                              {q.exchange}
+                            </span>
+                          </div>
+                          <div className="mt-1 truncate text-xs text-[#8e9db3]">
+                            {formatAssetName(q)}
+                          </div>
                         </div>
-                        <div className="mt-0.5 truncate text-xs text-[#7c8798]">
-                          {formatAssetName(q)}
-                        </div>
+
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onToggleWatchlist(q.symbol);
+                          }}
+                          title={t('removeWatchlist')}
+                          aria-label={`${t('removeWatchlist')} ${q.symbol}`}
+                          className="rounded-full p-1.5 text-amber-300/80 transition-colors hover:bg-white/[0.08] hover:text-amber-300"
+                        >
+                          <Star className="h-3.5 w-3.5 fill-amber-300" />
+                        </button>
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onToggleWatchlist(q.symbol);
-                        }}
-                        title={t('removeWatchlist')}
-                        className="rounded p-1 text-amber-400 opacity-70 transition-opacity hover:bg-[#1a2230] hover:opacity-100"
-                      >
-                        <Star className="h-3.5 w-3.5 fill-amber-400" />
-                      </button>
-                    </div>
+                      <div className="mt-4 flex items-end justify-between gap-3">
+                        <div className="tabular-nums">
+                          <div className="font-display text-[22px] font-semibold tracking-tight text-metallic">
+                            ${formatPrice(q.price)}
+                          </div>
+                          <div className="mt-1.5 flex items-center gap-2 font-mono">
+                            <span
+                              className={`inline-flex items-center gap-0.5 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${
+                                up
+                                  ? 'border-[#16c784]/25 bg-[#16c784]/12 text-[#34e3a0]'
+                                  : 'border-[#ea3943]/25 bg-[#ea3943]/12 text-[#ff6b74]'
+                              }`}
+                            >
+                              {up ? (
+                                <ArrowUpRight className="h-3 w-3" />
+                              ) : (
+                                <ArrowDownRight className="h-3 w-3" />
+                              )}
+                              {formatPct(q.change_pct)}
+                            </span>
+                            <span
+                              className={`text-[11px] ${
+                                up ? 'text-[#34e3a0]/80' : 'text-[#ff6b74]/80'
+                              }`}
+                            >
+                              {formatSignedPrice(q.change)}
+                            </span>
+                          </div>
+                        </div>
 
-                    <div className="mt-4 flex items-end justify-between gap-3">
-                      <div className="font-mono tabular-nums">
-                        <div className="text-xl font-bold text-white">
-                          ${formatPrice(q.price)}
-                        </div>
-                        <div className="mt-1 flex items-center gap-2">
-                          <span
-                            className={`inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-xs font-bold ${
-                              up
-                                ? 'bg-[#16c784]/15 text-[#16c784]'
-                                : 'bg-[#ea3943]/15 text-[#ea3943]'
-                            }`}
-                          >
-                            {up ? (
-                              <ArrowUpRight className="h-3.5 w-3.5" />
-                            ) : (
-                              <ArrowDownRight className="h-3.5 w-3.5" />
-                            )}
-                            {formatPct(q.change_pct)}
-                          </span>
-                          <span
-                            className={`text-[11px] ${
-                              up ? 'text-[#16c784]/85' : 'text-[#ea3943]/85'
-                            }`}
-                          >
-                            {formatSignedPrice(q.change)}
-                          </span>
-                        </div>
+                        <Sparkline data={q.sparkline} positive={up} width={88} height={36} />
                       </div>
-
-                      <Sparkline data={q.sparkline} positive={up} width={86} height={34} />
-                    </div>
-                  </div>
+                    </SpotlightCard>
+                  </motion.div>
                 );
               })}
-
-              {watchlistQuotes.length === 0 && watchlist.length > 0 &&
-                watchlist.map((sym) => (
-                  <div
-                    key={sym}
-                    className="h-[126px] animate-pulse rounded-lg border border-[#1b222e] bg-[#0d1118]"
-                  />
-                ))}
             </div>
           )}
         </section>
 
-        {/* 4. Separated Markets: US Equities (Left) vs Crypto (Right) — NO visible 1-2-3 rank numbers */}
+        {/* 5. Separated Markets: US Equities (Left) vs Crypto (Right) with Apple Spring Segmented Tabs */}
         <section className="grid grid-cols-1 gap-5 lg:grid-cols-2">
           {/* LEFT BOARD: US Equities */}
-          <div className="overflow-hidden rounded-xl border border-[#1c222e] bg-[#090c12]">
-            <div className="flex items-center justify-between border-b border-[#191f2a] bg-[#0b0f16] px-4 py-3">
-              <div className="flex items-center gap-2">
-                <TrendingUp className="h-4 w-4 text-sky-400" />
+          <div className="liquid-glass overflow-hidden rounded-3xl">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] bg-white/[0.025] px-5 py-4">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-sky-400/25 bg-sky-400/12 text-sky-300">
+                  <TrendingUp className="h-4 w-4" />
+                </div>
                 <div>
-                  <h3 className="text-sm font-bold text-white">{t('usEquitiesTitle')}</h3>
-                  <p className="text-[10px] text-[#6b7688]">{t('usEquitiesDesc')}</p>
+                  <h3 className="font-display text-[15px] font-semibold text-white">
+                    {t('usEquitiesTitle')}
+                  </h3>
+                  <p className="text-[11px] text-[#8896aa]">{t('usEquitiesDesc')}</p>
                 </div>
               </div>
 
-              <div className="flex items-center rounded border border-[#1f2633] bg-[#080b10] p-0.5 text-[11px]">
-                {(
-                  [
-                    ['popular', t('tabFeatured')],
-                    ['gainers', t('tabGainers')],
-                    ['losers', t('tabLosers')],
-                  ] as const
-                ).map(([key, label]) => (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => setStockBoardMode(key)}
-                    className={`rounded px-2.5 py-0.5 font-medium transition-colors ${
-                      stockBoardMode === key
-                        ? 'bg-[#171f2c] text-white'
-                        : 'text-[#7c8798] hover:text-white'
-                    }`}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
+              <LiquidSegmentedTabs
+                layoutId="portal-stocks-tab"
+                ariaLabel={t('usEquitiesTitle')}
+                value={stockBoardMode}
+                onChange={setStockBoardMode}
+                options={[
+                  { value: 'popular', label: t('tabFeatured') },
+                  { value: 'gainers', label: t('tabGainers'), accent: 'emerald' },
+                  { value: 'losers', label: t('tabLosers') },
+                ]}
+              />
             </div>
 
             {stockBoardMode === 'popular'
@@ -703,38 +906,31 @@ export const PortalPage: React.FC<PortalPageProps> = ({
           </div>
 
           {/* RIGHT BOARD: Cryptocurrency */}
-          <div className="overflow-hidden rounded-xl border border-[#1c222e] bg-[#090c12]">
-            <div className="flex items-center justify-between border-b border-[#191f2a] bg-[#0b0f16] px-4 py-3">
-              <div className="flex items-center gap-2">
-                <Coins className="h-4 w-4 text-amber-400" />
+          <div className="liquid-glass overflow-hidden rounded-3xl">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] bg-white/[0.025] px-5 py-4">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-amber-400/25 bg-amber-400/12 text-amber-300">
+                  <Coins className="h-4 w-4" />
+                </div>
                 <div>
-                  <h3 className="text-sm font-bold text-white">{t('cryptoTitle')}</h3>
-                  <p className="text-[10px] text-[#6b7688]">{t('cryptoDesc')}</p>
+                  <h3 className="font-display text-[15px] font-semibold text-white">
+                    {t('cryptoTitle')}
+                  </h3>
+                  <p className="text-[11px] text-[#8896aa]">{t('cryptoDesc')}</p>
                 </div>
               </div>
 
-              <div className="flex items-center rounded border border-[#1f2633] bg-[#080b10] p-0.5 text-[11px]">
-                {(
-                  [
-                    ['popular', t('tabFeatured')],
-                    ['gainers', t('tabGainers')],
-                    ['losers', t('tabLosers')],
-                  ] as const
-                ).map(([key, label]) => (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => setCryptoBoardMode(key)}
-                    className={`rounded px-2.5 py-0.5 font-medium transition-colors ${
-                      cryptoBoardMode === key
-                        ? 'bg-[#171f2c] text-white'
-                        : 'text-[#7c8798] hover:text-white'
-                    }`}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
+              <LiquidSegmentedTabs
+                layoutId="portal-crypto-tab"
+                ariaLabel={t('cryptoTitle')}
+                value={cryptoBoardMode}
+                onChange={setCryptoBoardMode}
+                options={[
+                  { value: 'popular', label: t('tabFeatured') },
+                  { value: 'gainers', label: t('tabGainers'), accent: 'emerald' },
+                  { value: 'losers', label: t('tabLosers') },
+                ]}
+              />
             </div>
 
             {cryptoBoardMode === 'popular'
@@ -745,42 +941,35 @@ export const PortalPage: React.FC<PortalPageProps> = ({
           </div>
         </section>
 
-        {/* 5. Global Commodities Section (XAUUSD, XBRUSD, XTIUSD, XAGUSD, XNGUSD...) — NO rank numbers */}
-        <section className="overflow-hidden rounded-xl border border-[#1c222e] bg-[#090c12]">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#191f2a] bg-[#0b0f16] px-4 py-3">
-            <div className="flex items-center gap-2">
-              <Flame className="h-4 w-4 text-emerald-400" />
+        {/* 6. Global Commodities / Futures Section */}
+        <section className="liquid-glass overflow-hidden rounded-3xl">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] bg-white/[0.025] px-5 py-4">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#16c784]/25 bg-[#16c784]/12 text-[#34e3a0]">
+                <Flame className="h-4 w-4" />
+              </div>
               <div>
-                <h3 className="text-sm font-bold text-white">{t('commoditiesTitle')}</h3>
-                <p className="text-[10px] text-[#6b7688]">{t('commoditiesDesc')}</p>
+                <h3 className="font-display text-[15px] font-semibold text-white">
+                  {t('commoditiesTitle')}
+                </h3>
+                <p className="text-[11px] text-[#8896aa]">{t('commoditiesDesc')}</p>
               </div>
             </div>
 
-            <div className="flex items-center rounded border border-[#1f2633] bg-[#080b10] p-0.5 text-[11px]">
-              {(
-                [
-                  ['popular', t('tabFeatured')],
-                  ['gainers', t('tabGainers')],
-                  ['losers', t('tabLosers')],
-                ] as const
-              ).map(([key, label]) => (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => setCommodityBoardMode(key)}
-                  className={`rounded px-2.5 py-0.5 font-medium transition-colors ${
-                    commodityBoardMode === key
-                      ? 'bg-[#171f2c] text-white'
-                      : 'text-[#7c8798] hover:text-white'
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
+            <LiquidSegmentedTabs
+              layoutId="portal-commodities-tab"
+              ariaLabel={t('commoditiesTitle')}
+              value={commodityBoardMode}
+              onChange={setCommodityBoardMode}
+              options={[
+                { value: 'popular', label: t('tabFeatured') },
+                { value: 'gainers', label: t('tabGainers'), accent: 'emerald' },
+                { value: 'losers', label: t('tabLosers') },
+              ]}
+            />
           </div>
 
-          <div className="grid grid-cols-1 divide-y divide-[#131822] lg:grid-cols-2 lg:divide-x lg:divide-y-0">
+          <div className="grid grid-cols-1 divide-y divide-white/[0.05] lg:grid-cols-2 lg:divide-x lg:divide-y-0">
             <div>
               {renderMoverRows(
                 (commodityBoardMode === 'popular'
@@ -806,7 +995,7 @@ export const PortalPage: React.FC<PortalPageProps> = ({
           </div>
         </section>
 
-        <footer className="border-t border-[#141a24] pt-4 pb-6 text-center text-[11px] text-[#8491a3]">
+        <footer className="border-t border-white/[0.06] pt-5 pb-6 text-center text-[11px] text-[#8896aa]">
           {lang === 'zh'
             ? 'Gerrard\'s · 开源多资产行情与量化模拟终端（MIT 许可）· 行情与公开 RSS 资讯仅供参考与教学模拟，不构成投资建议；图表由 Apache-2.0 开源库 Lightweight Charts 驱动。'
             : 'Gerrard\'s · Open-Source Market Terminal & Quant Simulation Workbench (MIT License) · Public market quotes & RSS links are for informational/educational simulation only, not investment advice. Charts powered by Apache-2.0 Lightweight Charts.'}

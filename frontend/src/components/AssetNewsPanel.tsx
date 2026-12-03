@@ -67,22 +67,22 @@ export const AssetNewsPanel: React.FC<AssetNewsPanelProps> = ({
   }, [symbol]);
 
   return (
-    <div className="flex-1 overflow-y-auto bg-[#05070a] p-6">
+    <div className="gerrards-aurora-canvas flex-1 overflow-y-auto p-6">
       <div className="mx-auto max-w-5xl space-y-5">
         {/* Top Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#1c222e] bg-[#0a0d12] p-5">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-lg border border-[#16c784]/35 bg-[#16c784]/10 text-[#16c784]">
+        <div className="liquid-glass flex flex-wrap items-center justify-between gap-3 rounded-3xl p-5">
+          <div className="flex items-center gap-3.5">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#16c784]/35 bg-[#16c784]/12 text-[#34e3a0] shadow-[inset_0_1px_0_rgba(145,255,211,0.2)]">
               <Newspaper className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
-              <h1 className="text-lg font-bold text-white">
+              <h1 className="font-display text-xl font-semibold tracking-tight text-white">
                 {symbol} {displayName && displayName !== symbol ? `· ${displayName}` : ''}{' '}
-                <span className="text-sm font-medium text-[#16c784]">
+                <span className="text-sm font-medium text-[#34e3a0]">
                   {isZh ? '公开资讯与各大平台直达' : 'Live Public News & Platform Hubs'}
                 </span>
               </h1>
-              <p className="mt-0.5 text-xs text-[#7c8798]">
+              <p className="mt-0.5 text-xs text-[#8f9eb4]">
                 {isZh
                   ? '基于公开 RSS 聚合标题与官方出处直连，点击直接跳转至原平台阅读，零正文抓取。'
                   : 'Metadata-only headlines from open RSS feeds + direct links to major news & regulatory portals.'}
@@ -95,15 +95,15 @@ export const AssetNewsPanel: React.FC<AssetNewsPanelProps> = ({
               type="button"
               onClick={loadNews}
               disabled={loading}
-              className="flex items-center gap-1.5 rounded-md border border-[#252e3f] bg-[#111620] px-3 py-1.5 text-xs text-[#c3ccd8] hover:border-[#16c784] hover:text-white disabled:opacity-50"
+              className="liquid-pill flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs text-[#cfd9e8] hover:border-[#16c784]/50 hover:text-white disabled:opacity-50"
             >
-              <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin text-[#34e3a0]' : ''}`} />
               <span>{isZh ? '刷新资讯' : 'Refresh'}</span>
             </button>
             <button
               type="button"
               onClick={onBackToTrade}
-              className="flex items-center gap-1.5 rounded-md border border-[#252e3f] bg-[#111620] px-3.5 py-1.5 text-xs font-medium text-white hover:border-[#16c784] hover:text-[#16c784]"
+              className="liquid-pill flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium text-white hover:border-[#16c784]/50 hover:text-[#34e3a0]"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>{t('backToChart')}</span>
@@ -113,9 +113,9 @@ export const AssetNewsPanel: React.FC<AssetNewsPanelProps> = ({
 
         {/* One-Click Official Platform Deep Links */}
         {data && data.platform_links.length > 0 && (
-          <section className="rounded-xl border border-[#1c222e] bg-[#0a0d12] p-5">
-            <div className="mb-3 flex items-center gap-2 text-xs font-semibold text-white">
-              <Globe2 className="h-4 w-4 text-[#16c784]" aria-hidden="true" />
+          <section className="liquid-glass rounded-3xl p-5">
+            <div className="mb-3.5 flex items-center gap-2 font-display text-sm font-semibold text-white">
+              <Globe2 className="h-4 w-4 text-[#34e3a0]" aria-hidden="true" />
               <span>
                 {isZh
                   ? `一键跳转至各大平台查看 ${symbol} 新闻与公告`
@@ -129,18 +129,18 @@ export const AssetNewsPanel: React.FC<AssetNewsPanelProps> = ({
                   href={item.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex items-center justify-between gap-2 rounded-lg border border-[#1f2837] bg-[#0e131d] px-3 py-2.5 text-xs font-medium text-[#d5deeb] transition-colors hover:border-[#16c784]/60 hover:bg-[#131b29] hover:text-white"
+                  className="liquid-card gerrards-card-hover group flex items-center justify-between gap-2 rounded-2xl px-3.5 py-2.5 text-xs font-medium text-[#dde6f3] hover:text-white"
                 >
                   <span className="flex items-center gap-1.5 truncate">
                     {item.category === 'filings' ? (
-                      <FileText className="h-3.5 w-3.5 shrink-0 text-amber-400" aria-hidden="true" />
+                      <FileText className="h-3.5 w-3.5 shrink-0 text-amber-300" aria-hidden="true" />
                     ) : (
-                      <Newspaper className="h-3.5 w-3.5 shrink-0 text-[#16c784]" aria-hidden="true" />
+                      <Newspaper className="h-3.5 w-3.5 shrink-0 text-[#34e3a0]" aria-hidden="true" />
                     )}
                     <span className="truncate">{item.name}</span>
                   </span>
                   <ExternalLink
-                    className="h-3 w-3 shrink-0 text-[#667387] transition-colors group-hover:text-[#16c784]"
+                    className="h-3 w-3 shrink-0 text-[#7d8da5] transition-colors group-hover:text-[#34e3a0]"
                     aria-hidden="true"
                   />
                 </a>
@@ -150,25 +150,25 @@ export const AssetNewsPanel: React.FC<AssetNewsPanelProps> = ({
         )}
 
         {/* Live RSS Headlines Feed */}
-        <section className="rounded-xl border border-[#1c222e] bg-[#0a0d12] p-5">
-          <div className="mb-3 flex items-center justify-between border-b border-[#161d29] pb-3">
-            <h2 className="text-sm font-bold text-white">
+        <section className="liquid-glass rounded-3xl p-5 sm:p-6">
+          <div className="mb-3 flex items-center justify-between border-b border-white/[0.07] pb-3.5">
+            <h2 className="font-display text-base font-semibold text-white">
               {isZh ? '最新公开 RSS 资讯头条' : 'Latest Public RSS Headlines'}
             </h2>
             {data && (
-              <span className="font-mono text-[11px] text-[#7c8798]">
+              <span className="rounded-full border border-white/[0.08] bg-white/[0.04] px-2.5 py-0.5 font-mono text-[11px] text-[#95a4ba]">
                 {data.headlines.length} {isZh ? '条' : 'items'}
               </span>
             )}
           </div>
 
           {loading && !data && (
-            <div className="divide-y divide-[#151b26]" aria-busy="true" aria-label="Loading headlines">
+            <div className="divide-y divide-white/[0.05]" aria-busy="true" aria-label="Loading headlines">
               {Array.from({ length: 5 }).map((_, i) => (
                 <div key={i} className="space-y-2 py-3.5">
                   <div className="h-4 w-4/5 rounded gerrards-skeleton" />
                   <div className="flex items-center gap-2">
-                    <div className="h-4 w-20 rounded gerrards-skeleton" />
+                    <div className="h-4 w-20 rounded-full gerrards-skeleton" />
                     <div className="h-3.5 w-16 rounded gerrards-skeleton" />
                   </div>
                 </div>
@@ -177,13 +177,13 @@ export const AssetNewsPanel: React.FC<AssetNewsPanelProps> = ({
           )}
 
           {error && (
-            <div className="rounded-lg border border-[#ea3943]/40 bg-[#ea3943]/10 p-3 text-xs text-[#ffb3b8]">
+            <div className="rounded-2xl border border-[#ea3943]/40 bg-[#ea3943]/10 p-3.5 text-xs text-[#ffb3b8]">
               {error}
             </div>
           )}
 
           {data && data.headlines.length === 0 && !loading && (
-            <div className="py-10 text-center text-xs text-[#7c8798]">
+            <div className="py-10 text-center text-xs text-[#8f9eb4]">
               {isZh
                 ? '当前暂无实时 RSS 条目返回，请直接使用上方各大平台按钮直达对应新闻页。'
                 : 'No RSS headlines returned right now — use the direct platform buttons above to open live news.'}
@@ -191,21 +191,21 @@ export const AssetNewsPanel: React.FC<AssetNewsPanelProps> = ({
           )}
 
           {data && data.headlines.length > 0 && (
-            <ul className="divide-y divide-[#151b26]">
+            <ul className="divide-y divide-white/[0.05]">
               {data.headlines.map((item, idx) => (
                 <li key={`${item.url}-${idx}`}>
                   <a
                     href={item.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group flex items-start justify-between gap-4 py-3.5 transition-colors hover:bg-[#0e1420]/70 px-2 -mx-2 rounded-lg"
+                    className="group flex items-start justify-between gap-4 rounded-2xl px-3 -mx-3 py-3.5 transition-colors hover:bg-white/[0.045]"
                   >
-                    <div className="min-w-0 flex-1 space-y-1">
-                      <div className="text-sm font-medium leading-snug text-[#e6edf5] group-hover:text-[#16c784]">
+                    <div className="min-w-0 flex-1 space-y-1.5">
+                      <div className="text-[14.5px] font-medium leading-snug text-[#eef2f8] transition-colors group-hover:text-[#34e3a0]">
                         {item.title}
                       </div>
-                      <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#7c8798]">
-                        <span className="rounded bg-[#141c29] px-2 py-0.5 font-medium text-[#b3c0d1]">
+                      <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#8f9eb4]">
+                        <span className="rounded-full border border-white/[0.08] bg-white/[0.04] px-2.5 py-0.5 font-medium text-[#c2cde0]">
                           {item.publisher}
                         </span>
                         {item.published_at > 0 && (
@@ -217,7 +217,7 @@ export const AssetNewsPanel: React.FC<AssetNewsPanelProps> = ({
                       </div>
                     </div>
                     <ExternalLink
-                      className="mt-1 h-4 w-4 shrink-0 text-[#5e6a7c] transition-colors group-hover:text-[#16c784]"
+                      className="mt-1 h-4 w-4 shrink-0 text-[#708098] transition-colors group-hover:text-[#34e3a0]"
                       aria-hidden="true"
                     />
                   </a>
@@ -227,8 +227,8 @@ export const AssetNewsPanel: React.FC<AssetNewsPanelProps> = ({
           )}
 
           {/* Copyright-Safe Attribution Footer */}
-          <div className="mt-4 flex items-start gap-2 rounded-lg border border-[#182130] bg-[#070a10] p-3 text-[11px] text-[#7c8798]">
-            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#16c784]" aria-hidden="true" />
+          <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-white/[0.07] bg-white/[0.025] p-3.5 text-[11px] text-[#8f9eb4]">
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#34e3a0]" aria-hidden="true" />
             <span>
               {isZh
                 ? data?.attribution_notice_zh ||

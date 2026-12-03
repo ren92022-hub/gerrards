@@ -21,7 +21,7 @@ export const GsLogo: React.FC<LogoProps> = ({ showWordmark = true, size = 'md', 
       title="返回 Gerrard's 门户"
     >
       <div
-        className="relative flex items-center justify-center rounded-md border border-[#242c3b] bg-[#090c11] shadow-[0_0_20px_rgba(22,199,132,0.08)] transition-colors group-hover:border-[#16c784]/60"
+        className="relative flex items-center justify-center rounded-xl border border-white/[0.12] bg-gradient-to-b from-white/[0.08] to-white/[0.02] shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_8px_24px_-8px_rgba(22,199,132,0.28)] transition-[border-color,box-shadow] duration-200 group-hover:border-[#16c784]/60 group-hover:shadow-[inset_0_1px_0_rgba(145,255,211,0.24),0_8px_24px_-6px_rgba(22,199,132,0.42)]"
         style={{ width: iconDim, height: iconDim }}
       >
         <svg
@@ -65,11 +65,11 @@ export const GsLogo: React.FC<LogoProps> = ({ showWordmark = true, size = 'md', 
 
       {showWordmark && (
         <div className="flex flex-col leading-none">
-          <span className="font-mono text-[19px] font-bold tracking-[-0.03em] text-white group-hover:text-[#16c784] transition-colors">
+          <span className="font-display text-[20px] font-semibold tracking-[-0.035em] text-metallic transition-opacity group-hover:opacity-90">
             Gerrard&apos;s
           </span>
-          <span className="mt-0.5 text-[9px] font-medium uppercase tracking-[0.22em] text-[#6b7688]">
-            MARKETS TERMINAL
+          <span className="mt-0.5 font-mono text-[8.5px] font-medium uppercase tracking-[0.26em] text-[#8896aa]">
+            LIQUID MARKETS
           </span>
         </div>
       )}

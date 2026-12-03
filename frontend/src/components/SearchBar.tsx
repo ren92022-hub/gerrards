@@ -164,7 +164,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   return (
     <div ref={containerRef} className={`relative ${compact ? 'w-60' : 'w-full max-w-lg'}`}>
       <div className="relative flex items-center">
-        <Search aria-hidden="true" className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-[#8491a3]" />
+        <Search aria-hidden="true" className="pointer-events-none absolute left-3.5 h-3.5 w-3.5 text-[#8c9ab0]" />
         <input
           ref={inputRef}
           data-global-search="true"
@@ -182,10 +182,18 @@ export const SearchBar: React.FC<SearchBarProps> = ({
           }}
           onKeyDown={handleKeyDown}
           placeholder={resolvedPlaceholder}
-          className={`w-full rounded-md border border-[#1f2633] bg-[#0b0e14] pl-8 pr-8 text-xs text-white placeholder-[#8491a3] transition-colors focus:border-[#16c784]/70 focus:bg-[#0e131b] focus:outline-none ${
-            compact ? 'h-7' : 'h-9 text-[13px]'
+          className={`w-full rounded-full border border-white/[0.10] bg-white/[0.045] pl-9 pr-14 text-xs text-white placeholder-[#8896aa] shadow-[inset_0_1px_0_rgba(255,255,255,0.09)] backdrop-blur-md transition-[border-color,background-color,box-shadow] duration-200 hover:border-white/[0.16] hover:bg-white/[0.06] focus:border-[#16c784]/70 focus:bg-[#0d121d]/90 focus:shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_0_0_3px_rgba(22,199,132,0.14)] focus:outline-none ${
+            compact ? 'h-8' : 'h-10 text-[13px]'
           }`}
         />
+        {!query && !compact && (
+          <kbd
+            aria-hidden="true"
+            className="pointer-events-none absolute right-3 hidden sm:inline-flex items-center gap-0.5 rounded-full border border-white/[0.10] bg-white/[0.05] px-2 py-0.5 font-mono text-[10px] font-medium text-[#95a4ba]"
+          >
+            ⌘K
+          </kbd>
+        )}
         {query && (
           <button
             type="button"
@@ -195,32 +203,32 @@ export const SearchBar: React.FC<SearchBarProps> = ({
               setResults([]);
               setErrorMsg(null);
             }}
-            className="absolute right-2.5 text-[#8491a3] hover:text-white"
+            className="absolute right-3 flex h-5 w-5 items-center justify-center rounded-full bg-white/[0.08] text-[#95a4ba] hover:bg-white/[0.16] hover:text-white"
           >
-            <X className="h-3.5 w-3.5" aria-hidden="true" />
+            <X className="h-3 w-3" aria-hidden="true" />
           </button>
         )}
       </div>
 
       {open && query.trim().length > 0 && (
-        <div className="gerrards-popover origin-top absolute left-0 right-0 top-full z-50 mt-1.5 max-h-80 overflow-y-auto rounded-md border border-[#242c3b] bg-[#0b0f16] shadow-[0_14px_36px_rgba(0,0,0,0.75)]">
+        <div className="gerrards-popover liquid-popover origin-top absolute left-0 right-0 top-full z-50 mt-2 max-h-80 overflow-y-auto rounded-2xl">
           {loading ? (
-            <div className="px-3.5 py-3 text-xs text-[#7c8798]">{t('searchingAllMarkets')}</div>
+            <div className="px-4 py-3 text-xs text-[#94a2b8]">{t('searchingAllMarkets')}</div>
           ) : errorMsg || results.length === 0 ? (
-            <div className="flex items-center gap-2 px-3.5 py-3 text-xs text-[#ea3943]">
+            <div className="flex items-center gap-2 px-4 py-3 text-xs text-[#ea3943]">
               <AlertCircle className="h-3.5 w-3.5 shrink-0" />
               <span>
                 {errorMsg ?? `${query.trim().toUpperCase()}: ${t('symbolNotFound')}`}
               </span>
             </div>
           ) : (
-            <div className="divide-y divide-[#161c27]">
+            <div className="divide-y divide-white/[0.05] p-1">
               {results.map((item) => {
                 const inWatchlist = watchlist.includes(item.symbol);
                 return (
                   <div
                     key={item.symbol}
-                    className="flex items-center justify-between px-3 py-2 transition-colors hover:bg-[#141a25]"
+                    className="flex items-center justify-between rounded-xl px-3 py-2 transition-colors hover:bg-white/[0.06]"
                   >
                     <button
                       type="button"

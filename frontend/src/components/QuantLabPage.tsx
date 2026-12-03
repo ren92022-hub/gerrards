@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ColorType, createChart, type UTCTimestamp } from 'lightweight-charts';
+import { motion } from 'motion/react';
+import { toast } from 'sonner';
 import {
   Activity,
   ArrowLeft,
@@ -27,6 +29,7 @@ import type {
   StrategyComparisonResponse,
 } from '../types';
 import { formatCurrency } from '../utils/format';
+import { LiquidSegmentedTabs, SpotlightCard } from './LiquidPrimitives';
 import { GsLogo } from './Logo';
 
 interface QuantLabPageProps {
@@ -118,8 +121,18 @@ export const QuantLabPage: React.FC<QuantLabPageProps> = ({
         slippage_bps: slippageBps,
       });
       setBtResult(res);
+      toast.success(
+        isZh
+          ? `${res.symbol} · ${res.strategy} 回测完成`
+          : `${res.symbol} · ${res.strategy} backtest complete`,
+        {
+          description: `Return ${res.metrics.total_return_pct >= 0 ? '+' : ''}${res.metrics.total_return_pct.toFixed(2)}% · Sharpe ${res.metrics.sharpe_ratio.toFixed(2)}`,
+        },
+      );
     } catch (err) {
-      setBtError(err instanceof Error ? err.message : String(err));
+      const msg = err instanceof Error ? err.message : String(err);
+      setBtError(msg);
+      toast.error(isZh ? '回测失败' : 'Backtest failed', { description: msg });
     } finally {
       setRunningBt(false);
     }
@@ -137,8 +150,20 @@ export const QuantLabPage: React.FC<QuantLabPageProps> = ({
         slippage_bps: slippageBps,
       });
       setCompareResult(res);
+      toast.success(
+        isZh
+          ? `${res.symbol} 全策略对比完成`
+          : `${res.symbol} strategy tournament complete`,
+        {
+          description: res.best_by_sharpe
+            ? `${isZh ? '最高夏普策略：' : 'Top Sharpe: '}${res.best_by_sharpe}`
+            : undefined,
+        },
+      );
     } catch (err) {
-      setBtError(err instanceof Error ? err.message : String(err));
+      const msg = err instanceof Error ? err.message : String(err);
+      setBtError(msg);
+      toast.error(isZh ? '策略对比失败' : 'Comparison failed', { description: msg });
     } finally {
       setRunningCompare(false);
     }
@@ -238,27 +263,27 @@ export const QuantLabPage: React.FC<QuantLabPageProps> = ({
   }, [btResult, activeTab, interval]);
 
   return (
-    <div className="min-h-screen bg-[#040507] text-[#e6edf5]">
-      {/* Header */}
-      <header className="sticky top-0 z-30 border-b border-[#161c26] bg-[#040507]/95 backdrop-blur">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-2.5">
+    <div className="gerrards-aurora-canvas min-h-screen text-[#eef2f8]">
+      {/* Translucent Liquid Header */}
+      <header className="liquid-header sticky top-0 z-30">
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-5 py-3">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={onBackHome}
-              className="flex items-center gap-1.5 rounded-md border border-[#1d2533] bg-[#0b0f17] px-2.5 py-1.5 text-xs text-[#b5c0d0] hover:border-[#16c784]/60 hover:text-white"
+              className="liquid-pill flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-[#cfd9e8] hover:text-white"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>{isZh ? '返回' : 'Back'}</span>
             </button>
-            <div className="flex items-center gap-2">
-              <GsLogo size="sm" />
+            <div className="flex items-center gap-2.5">
+              <GsLogo size="sm" showWordmark={false} onClick={onBackHome} />
               <div>
-                <div className="flex items-center gap-1.5 text-sm font-bold tracking-tight text-white">
-                  <FlaskConical className="h-4 w-4 text-[#16c784]" />
+                <div className="flex items-center gap-1.5 font-display text-[15px] font-semibold tracking-tight text-white">
+                  <FlaskConical className="h-4 w-4 text-[#34e3a0]" />
                   <span>{isZh ? '量化回测 & 组合风控实验室' : 'Quant Backtest & Risk Lab'}</span>
                 </div>
-                <div className="text-[10.5px] text-[#7c8799]">
+                <div className="text-[11px] text-[#8896aa]">
                   {isZh
                     ? '零未来函数事件驱动回测 · Historical/Parametric VaR · 非线性期权压力测试'
                     : 'Zero-Lookahead Backtesting · Historical/Parametric VaR · Non-Linear Option Stress Tests'}
@@ -267,44 +292,39 @@ export const QuantLabPage: React.FC<QuantLabPageProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <div role="tablist" className="flex rounded-lg border border-[#1d2533] bg-[#0a0f18] p-0.5 text-xs">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'backtest'}
-                onClick={() => setActiveTab('backtest')}
-                className={`flex items-center gap-1.5 rounded-md px-3 py-1 font-medium transition-colors ${
-                  activeTab === 'backtest' ? 'bg-[#16c784] text-[#040507]' : 'text-[#9aa5b5] hover:text-white'
-                }`}
-              >
-                <BarChart3 className="h-3.5 w-3.5" />
-                <span>{isZh ? '策略回测' : 'Backtest Lab'}</span>
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'risk'}
-                onClick={() => setActiveTab('risk')}
-                className={`flex items-center gap-1.5 rounded-md px-3 py-1 font-medium transition-colors ${
-                  activeTab === 'risk' ? 'bg-[#16c784] text-[#040507]' : 'text-[#9aa5b5] hover:text-white'
-                }`}
-              >
-                <ShieldAlert className="h-3.5 w-3.5" />
-                <span>{isZh ? '组合风控 & 压力测试' : 'Portfolio Risk'}</span>
-              </button>
-            </div>
+          <div className="flex items-center gap-2.5">
+            <LiquidSegmentedTabs
+              layoutId="quant-lab-tabs"
+              ariaLabel="Quant Lab sections"
+              size="sm"
+              value={activeTab}
+              onChange={setActiveTab}
+              options={[
+                {
+                  value: 'backtest',
+                  accent: 'emerald',
+                  icon: <BarChart3 className="h-3.5 w-3.5" />,
+                  label: isZh ? '策略回测' : 'Backtest Lab',
+                },
+                {
+                  value: 'risk',
+                  accent: 'emerald',
+                  icon: <ShieldAlert className="h-3.5 w-3.5" />,
+                  label: isZh ? '组合风控 & 压力测试' : 'Portfolio Risk',
+                },
+              ]}
+            />
             <LanguageSwitcher compact />
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1440px] space-y-5 p-4">
+      <main className="mx-auto max-w-[1440px] space-y-5 px-5 py-6">
         {/* TAB 1: BACKTEST LAB */}
         {activeTab === 'backtest' && (
           <>
             {/* Config Panel */}
-            <section className="rounded-xl border border-[#18202e] bg-[#090d15] p-4">
+            <section className="liquid-glass rounded-3xl p-5">
               <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
                 <div className="md:col-span-3">
                   <label className="mb-1 block text-[11px] text-[#848e9c]">
@@ -557,43 +577,52 @@ export const QuantLabPage: React.FC<QuantLabPageProps> = ({
                       sub: `Fees ${formatCurrency(btResult.metrics.total_fees_paid)}`,
                       pos: btResult.metrics.final_equity >= btResult.initial_capital,
                     },
-                  ].map((kpi) => (
-                    <div key={kpi.label} className="rounded-xl border border-[#18202e] bg-[#090d15] p-3">
-                      <div className="text-[10.5px] text-[#7c8799]">{kpi.label}</div>
-                      <div
-                        className={`mt-1 font-mono text-base font-bold ${
-                          kpi.pos ? 'text-[#16c784]' : 'text-[#ea3943]'
-                        }`}
-                      >
-                        {kpi.value}
-                      </div>
-                      <div className="mt-0.5 font-mono text-[10.5px] text-[#8b98ab]">{kpi.sub}</div>
-                    </div>
+                  ].map((kpi, idx) => (
+                    <motion.div
+                      key={kpi.label}
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.28, delay: Math.min(idx, 6) * 0.025, ease: [0.23, 1, 0.32, 1] }}
+                    >
+                      <SpotlightCard className="h-full p-3.5">
+                        <div className="text-[10.5px] font-medium text-[#8f9eb4]">{kpi.label}</div>
+                        <div
+                          className={`mt-1.5 font-display text-lg font-semibold tracking-tight tabular-nums ${
+                            kpi.pos ? 'text-[#34e3a0]' : 'text-[#ff6b74]'
+                          }`}
+                        >
+                          {kpi.value}
+                        </div>
+                        <div className="mt-0.5 font-mono text-[10.5px] text-[#8896aa]">{kpi.sub}</div>
+                      </SpotlightCard>
+                    </motion.div>
                   ))}
                 </div>
 
                 {/* Equity & Drawdown Chart */}
-                <div className="rounded-xl border border-[#18202e] bg-[#090d15] p-4">
-                  <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <div className="flex items-center gap-2 font-semibold text-white">
-                      <Activity className="h-4 w-4 text-[#16c784]" />
+                <div className="liquid-glass rounded-3xl p-5">
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div className="flex items-center gap-2 font-display font-semibold text-white">
+                      <Activity className="h-4 w-4 text-[#34e3a0]" />
                       <span>
                         {btResult.symbol} · {btResult.strategy} ({btResult.bars_analyzed} bars:{' '}
                         {formatDate(btResult.start_time)} → {formatDate(btResult.end_time)})
                       </span>
                     </div>
-                    <div className="flex items-center gap-3 font-mono text-[11px] text-[#848e9c]">
-                      <span className="text-[#16c784]">● Strategy</span>
+                    <div className="flex items-center gap-3 font-mono text-[11px] text-[#8f9eb4]">
+                      <span className="text-[#34e3a0]">● Strategy</span>
                       <span className="text-[#94a3b8]">--- Buy & Hold</span>
-                      <span className="text-[#ea3943]">▮ Drawdown %</span>
-                      <span className="text-[#64748b]">{btResult.execution_ms}ms</span>
+                      <span className="text-[#ff6b74]">▮ Drawdown %</span>
+                      <span className="rounded-full border border-white/[0.08] bg-white/[0.04] px-2 py-0.5 text-[#a8b6cb]">
+                        {btResult.execution_ms}ms
+                      </span>
                     </div>
                   </div>
-                  <div ref={chartHostRef} className="h-[310px] w-full" />
+                  <div ref={chartHostRef} className="h-[310px] w-full overflow-hidden rounded-2xl border border-white/[0.06]" />
                 </div>
 
                 {/* Trade Trace Table */}
-                <div className="rounded-xl border border-[#18202e] bg-[#090d15] p-4">
+                <div className="liquid-glass rounded-3xl p-5">
                   <div className="mb-2 text-xs font-semibold text-white">
                     {isZh
                       ? `历史逐笔执行轨迹（展示最近 ${btResult.trades.length} 笔）`

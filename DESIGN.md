@@ -1,34 +1,37 @@
-# DESIGN.md — Gerrard's Financial Terminal Design System
+# DESIGN.md — Gerrard's "Liquid Obsidian Atelier" Design System
 
-## 1. Surface Mode & Aesthetic Identity
-- **Mode**: **Operate** (high-density professional multi-asset trading, quantitative backtesting, and risk workbench). Precision, scanability, earned familiarity, and zero wasted motion outrank decorative ornament.
-- **Visual World**: Dark-Obsidian institutional terminal (`#040507` base canvas) paired with restrained cool-slate panels (`#0a0d12` / `#0e131b`) and crisp financial polarity accents (`#16c784` bullish/positive/primary action, `#ea3943` bearish/risk/destructive).
+## 1. Visual Philosophy & Hybrid Identity
+Gerrard's blends three complementary design disciplines into a single cohesive desktop financial terminal:
+1. **Apple Liquid Obsidian Base (Primary)**: Deep obsidian-graphite canvas (`#050609`) with layered frosted translucent glass surfaces (`backdrop-filter: blur(22px–32px) saturate(170%–195%)`), `1px` specular light-catching top rims (`inset 0 1px 0 rgba(255,255,255,0.11)`), floating capsule navigation, and critically damped spring physics (`motion/react`).
+2. **Swiss Editorial FinTech Rhythm**: Asymmetric Bento hierarchy on the Portal (`PortalPage.tsx`), geometric display typography (`Outfit`) paired with metallic silver-white display finishes (`.text-metallic`), generous spacing contrast, and high-craft ETF constituent & news presentation.
+3. **Restrained Atelier Aurora & Spotlight Craft**: Whisper-subtle emerald/sky atmospheric ambient illumination (`.gerrards-aurora-canvas`) + architectural radial dot grid + zero-rerender pointer-tracked glass refraction sheen (`.liquid-spotlight`) on Portal and QuantLab Bento cards — automatically silenced over live K-line trading workspaces so execution and chart reading stay 100% distraction-free.
 
-## 2. Semantic Color Tokens (`frontend/src/index.css`)
-| Token | Hex / Value | Role |
+## 2. Semantic Surface & Color Tokens (`frontend/src/index.css`)
+| Token / Class | Value / Material | Role |
 | :--- | :--- | :--- |
-| `--bg-obsidian` | `#040507` | Primary app canvas & window background |
-| `--bg-panel` | `#0a0d12` | Primary cards, sidebars, top navigation bars |
-| `--bg-surface` | `#0e131b` | Interactive rows, nested controls, inputs |
-| `--bg-elevated` | `#141b26` | Active tabs, dropdown hover surfaces |
-| `--border-subtle` | `#19202d` | Hairline structural separators |
-| `--border-strong` | `#273245` | Emphasized controls & modal frames |
-| `--fg-primary` | `#e6edf3` | Primary data, prices, headings (≥15:1 contrast) |
-| `--fg-secondary` | `#a8b4c4` | Supporting labels, asset names (~8.8:1 contrast) |
-| `--fg-muted` | `#8491a3` | Table column headers, timestamps, placeholders (~6.1:1 WCAG AA+) |
-| `--accent-up` | `#16c784` | Positive change, long/buy, active focus ring & selection tint |
-| `--accent-down` | `#ea3943` | Negative change, short/sell, VaR/drawdown, liquidation alerts |
+| `--bg-obsidian` | `#050609` | Primary app canvas & window background |
+| `.liquid-header` | `rgba(7,9,14,0.72)` + `blur(24px) saturate(185%)` | Sticky translucent top navigation chrome |
+| `.liquid-glass` | Gradient obsidian glass + `blur(22px)` + specular top rim | Primary Bento sections, boards, ETF & Quant containers |
+| `.liquid-card` | Lighter frosted glass tile (`rounded-2xl`) | Watchlist, index, KPI, and platform hub cards |
+| `.liquid-drawer` | `rgba(8,11,17,0.82)` + `blur(32px) saturate(195%)` + top aurora line | Right-side floating AI Copilot & Skills drawer |
+| `.liquid-popover` | `rgba(11,15,23,0.88)` + `blur(26px)` | Spotlight search menu, language switcher, native `<dialog>` |
+| `--fg-primary` | `#eef2f8` | Primary headlines, data, prices (≥15:1 contrast) |
+| `--fg-secondary` | `#adb9ca` | Supporting labels, asset names (~9.2:1 contrast) |
+| `--fg-muted` | `#8896aa` | Metadata, column headers, timestamps (~6.4:1 WCAG AA+) |
+| `--accent-up` / Bright | `#16c784` / `#34e3a0` | Bullish polarity, positive return, active focus & emerald pills |
+| `--accent-down` | `#ea3943` | Bearish polarity, drawdown, VaR alerts, destructive states |
 
-## 3. Typography & Numeric Discipline
-- **UI Sans**: `Inter` with native CJK fallbacks (`PingFang SC`, `Microsoft YaHei`). Fixed rem/px scale suited for multi-monitor desktop terminals.
-- **Data Monospace**: `JetBrains Mono` with `font-variant-numeric: tabular-nums` enforced across every price, PnL, percentage, Greeks value, strike price, and orderbook column so ticking live streams never jitter horizontally.
-- **Browser Surfaces**: Explicit `color-scheme: dark`, emerald `caret-color`, themed `::selection`, custom 5px dark scrollbars, and global `2px solid #16c784` `focus-visible` outlines (`outline-offset: 2px`).
+## 3. Optical Typography & Numeric Discipline
+- **Display Sans (`font-display`)**: `Outfit` (400–700) with `-0.03em` optical negative tracking & `text-wrap: balance` for Hero headings, brand wordmark, primary prices, and equity/KPI headlines.
+- **UI Sans (`font-sans`)**: `Inter` with OpenType stylistic sets (`"cv02", "cv03", "cv04", "ss03"`) and native CJK fallbacks (`PingFang SC`, `Microsoft YaHei`).
+- **Financial Monospace (`font-mono`)**: `JetBrains Mono` with `font-variant-numeric: tabular-nums` enforced across all live ticks, orderbooks, percentages, Greeks, and trade traces.
 
-## 4. Motion & 60fps/120fps Performance Contract
-- **Easing Curves**:
-  - `--ease-out: cubic-bezier(0.23, 1, 0.32, 1)` for buttons, dialogs, popovers (150–180ms)
-  - `--ease-drawer: cubic-bezier(0.32, 0.72, 0, 1)` for the right-side AI Copilot drawer (240ms)
-- **Composite-Only Discipline**: Never use `transition-all` or animate layout properties (`width`, `height`, `padding`, `margin`). High-frequency 100ms OrderBook depth bars animate GPU `transform: scaleX(...)` with `transform-origin: right`.
-- **Tactile Feedback**: Non-disabled buttons respond with `transform: scale(0.97)` on `:active` (`150ms var(--ease-out)`). Keyboard shortcuts execute with 0ms delay.
-- **Origin-Aware Surfaces**: Modals (`dialog.gerrards-dialog`) animate from `scale(0.97)` centered via `@starting-style`; header dropdowns (`.gerrards-popover`) scale from `transform-origin: top right`.
-- **Accessibility & Touch Safety**: Card hover lifts are gated behind `@media (hover: hover) and (pointer: fine)`; all motion degrades cleanly under `@media (prefers-reduced-motion: reduce)`. Zero-CLS obsidian skeleton shimmers (`.gerrards-skeleton`) replace centered loading spinners on structured grids and lists.
+## 4. Motion, Feedback & Accessibility Contract
+- **Apple Spring Segmented Controls (`LiquidSegmentedTabs`)**: `motion/react` shared `layoutId` pill indicator with critically damped spring (`type: 'spring', bounce: 0, duration: 0.30`).
+- **Toast Feedback (`sonner`)**: Single root `<Toaster />` styled as frosted Liquid Obsidian glass pills for watchlist updates, backtest completions, and local settings saves.
+- **Zero-Latency Shortcuts**: All keyboard shortcuts (`/`, `⌘K`, `A`, `⌘J`, `Q`, `M`, `P`, `N`, `Esc`, `?`) fire with 0ms delay per Emil Kowalski's frequency gate.
+- **Composite-Only Discipline**: Zero `transition-all`. High-frequency 100ms OrderBook depth bars animate GPU `transform: scaleX(...)`; spotlight sheen updates CSS variables directly without React re-renders.
+- **Apple Accessibility Guardrails**:
+  - `@media (prefers-reduced-motion: reduce)` + `<MotionConfig reducedMotion="user">`: collapses spring travel, wave entrances, and spotlight sheen into clean opacity transitions.
+  - `@media (prefers-reduced-transparency: reduce)`: removes `backdrop-filter` blur and switches all glass layers to solid high-contrast obsidian (`#0c1018`).
+  - `@media (hover: hover) and (pointer: fine)`: gates card lift and spotlight refraction away from touch screens.

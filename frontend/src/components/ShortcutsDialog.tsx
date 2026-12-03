@@ -74,13 +74,13 @@ export const ShortcutsDialog: React.FC<ShortcutsDialogProps> = ({ open, onClose 
       className="gerrards-dialog w-[min(640px,94vw)] max-h-[86vh]"
       {...({ closedby: 'any' } as Record<string, string>)}
     >
-      <div className="flex max-h-[86vh] w-full flex-col overflow-hidden rounded-xl border border-[#242c3b] bg-[#080b10] text-[#e6edf3] shadow-[0_24px_80px_rgba(0,0,0,0.85)]">
-        <div className="flex items-center justify-between border-b border-[#191f2a] bg-[#0a0e15] px-5 py-3.5">
+      <div className="liquid-popover flex max-h-[86vh] w-full flex-col overflow-hidden rounded-3xl text-[#eef2f8]">
+        <div className="flex items-center justify-between border-b border-white/[0.08] bg-white/[0.025] px-5 py-4">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#16c784]/15 text-[#16c784]">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#16c784]/30 bg-[#16c784]/15 text-[#34e3a0]">
               <Keyboard aria-hidden="true" className="h-4 w-4" />
             </div>
-            <h1 id={titleId} className="text-sm font-bold text-white">
+            <h1 id={titleId} className="font-display text-base font-semibold text-white">
               {t('shortcutsTitle')}
             </h1>
           </div>
@@ -88,9 +88,9 @@ export const ShortcutsDialog: React.FC<ShortcutsDialogProps> = ({ open, onClose 
             type="button"
             onClick={() => dialogRef.current?.close()}
             aria-label="Close"
-            className="flex h-7 w-7 items-center justify-center rounded border border-[#1f2633] bg-[#0d1118] text-[#848e9c] hover:border-[#ea3943]/50 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#16c784]"
+            className="liquid-pill flex h-7 w-7 items-center justify-center rounded-full text-[#95a4ba] hover:border-[#ea3943]/50 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#16c784]"
           >
-            <X className="h-4 w-4" />
+            <X className="h-3.5 w-3.5" />
           </button>
         </div>
 

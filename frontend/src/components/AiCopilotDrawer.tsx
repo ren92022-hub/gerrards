@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
+import { toast } from 'sonner';
 import {
   Activity,
   Bot,
@@ -39,6 +40,7 @@ import type {
   AiToolEvent,
   BrokerSettingsPublic,
 } from '../types';
+import { LiquidSegmentedTabs } from './LiquidPrimitives';
 
 interface ChatMessage {
   id: string;
@@ -312,6 +314,7 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({
       setImportMd('');
       setShowImport(false);
       setSkillNotice(isZh ? '已成功导入自定义 Skill 并启用。' : 'Custom SKILL.md imported and enabled.');
+      toast.success(isZh ? '自定义 Skill 已导入' : 'Custom SKILL.md imported');
       await loadConfigAndSkills();
     } catch (err) {
       setSkillNotice(err instanceof Error ? err.message : String(err));
@@ -365,11 +368,11 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({
       setBrokerCfg(brRes);
       setApiKeyInput(aiRes.api_key_masked || '');
       setAlpacaKey(brRes.alpaca_key_masked || '');
-      setSettingsMsg(
-        isZh
-          ? '配置已安全保存至本地 SQLite 数据库（仅存本机，不上传云端）。'
-          : 'Saved locally to SQLite on your device (never uploaded or committed).',
-      );
+      const savedNotice = isZh
+        ? '配置已安全保存至本地 SQLite 数据库（仅存本机，不上传云端）。'
+        : 'Saved locally to SQLite on your device (never uploaded or committed).';
+      setSettingsMsg(savedNotice);
+      toast.success(isZh ? 'API & 券商配置已保存' : 'Settings saved locally');
     } catch (err) {
       setSettingsMsg(err instanceof Error ? err.message : String(err));
     }
@@ -405,26 +408,29 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({
       <div
         aria-hidden="true"
         onClick={onClose}
-        className="fixed inset-0 z-30 bg-black/55 backdrop-blur-[2px] xl:hidden"
+        className="fixed inset-0 z-30 bg-black/55 backdrop-blur-[3px] xl:hidden"
       />
       <aside
         aria-label={isZh ? 'AI 量化助手与技能侧栏' : 'AI Quant Copilot & Skills'}
-        className="gerrards-drawer fixed inset-y-0 right-0 z-40 flex w-full max-w-[430px] flex-col border-l border-[#1e2634] bg-[#070a10] text-[#e6edf5] shadow-[-16px_0_48px_rgba(0,0,0,0.65)]"
+        className="gerrards-drawer liquid-drawer fixed inset-y-0 right-0 z-40 flex w-full max-w-[430px] flex-col text-[#eef2f8]"
       >
+      {/* Subtle luminous aurora hairline across top edge */}
+      <div aria-hidden="true" className="liquid-aurora-line h-[1.5px] w-full shrink-0" />
+
       {/* Top Bar */}
-      <div className="flex items-center justify-between border-b border-[#18202c] px-4 py-3">
-        <div className="flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#16c784]/40 bg-[#16c784]/15 text-[#16c784]">
+      <div className="flex items-center justify-between border-b border-white/[0.08] px-4 py-3.5">
+        <div className="flex items-center gap-2.5">
+          <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#16c784]/40 bg-[#16c784]/15 text-[#34e3a0] shadow-[inset_0_1px_0_rgba(145,255,211,0.22)]">
             <Bot className="h-4 w-4" aria-hidden="true" />
           </div>
           <div>
-            <div className="flex items-center gap-1.5 text-sm font-semibold tracking-tight text-white">
+            <div className="flex items-center gap-2 font-display text-sm font-semibold tracking-tight text-white">
               <span>{isZh ? 'AI 量化技能助手' : 'Quant AI Copilot'}</span>
-              <span className="rounded bg-[#141c29] px-1.5 py-0.5 font-mono text-[10px] text-[#16c784]">
+              <span className="rounded-full border border-[#16c784]/30 bg-[#16c784]/12 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#34e3a0]">
                 {enabledCount} Skills
               </span>
             </div>
-            <div className="text-[10.5px] text-[#7c8799]">
+            <div className="text-[10.5px] text-[#8896aa]">
               {aiCfg?.has_api_key || aiCfg?.provider === 'ollama'
                 ? `${aiCfg.provider.toUpperCase()} · ${aiCfg.model}`
                 : isZh
@@ -433,13 +439,13 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({
             </div>
           </div>
         </div>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1.5">
           {onOpenQuantLab && (
             <button
               type="button"
               onClick={onOpenQuantLab}
               title={isZh ? '打开量化回测与风控实验室' : 'Open Quant & Risk Lab'}
-              className="rounded-md border border-[#1f2836] bg-[#0d121c] px-2 py-1 text-[11px] font-medium text-[#9aa5b5] transition-colors hover:border-[#16c784]/50 hover:text-white"
+              className="liquid-pill rounded-full px-2.5 py-1 text-[11px] font-medium text-[#b8c5d8] hover:text-white"
             >
               {isZh ? '实验室' : 'Lab'}
             </button>
@@ -448,57 +454,54 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({
             type="button"
             onClick={onClose}
             aria-label={isZh ? '关闭侧栏' : 'Close Copilot'}
-            className="flex h-7 w-7 items-center justify-center rounded-md text-[#848e9c] transition-colors hover:bg-[#141b27] hover:text-white"
+            className="liquid-pill flex h-7 w-7 items-center justify-center rounded-full text-[#95a4ba] hover:text-white"
           >
-            <X className="h-4 w-4" />
+            <X className="h-3.5 w-3.5" />
           </button>
         </div>
       </div>
 
-      {/* Mode Tabs */}
-      <div
-        role="tablist"
-        aria-label="Copilot sections"
-        className="grid grid-cols-3 border-b border-[#18202c] bg-[#0a0e16] p-1 text-xs"
-      >
-        {(
-          [
-            { id: 'chat', icon: Sparkles, label: isZh ? '对话 & 执行' : 'Chat' },
-            { id: 'skills', icon: Layers, label: `Skills (${enabledCount})` },
-            { id: 'settings', icon: Settings2, label: isZh ? 'API & 券商' : 'API & Broker' },
-          ] as const
-        ).map(({ id, icon: Icon, label }) => {
-          const active = tab === id;
-          return (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => setTab(id)}
-              className={`gerrards-tab flex items-center justify-center gap-1.5 rounded-md py-1.5 font-medium transition-colors ${
-                active
-                  ? 'bg-[#151e2c] text-[#16c784]'
-                  : 'text-[#8b98ab] hover:text-white'
-              }`}
-            >
-              <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{label}</span>
-            </button>
-          );
-        })}
+      {/* Mode Tabs — Apple Spring Capsule Glide */}
+      <div className="border-b border-white/[0.07] bg-white/[0.02] px-3 py-2">
+        <LiquidSegmentedTabs
+          layoutId="copilot-mode-tabs"
+          ariaLabel="Copilot sections"
+          fullWidth
+          value={tab}
+          onChange={setTab}
+          options={[
+            {
+              value: 'chat',
+              accent: 'emerald',
+              icon: <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />,
+              label: isZh ? '对话 & 执行' : 'Chat',
+            },
+            {
+              value: 'skills',
+              accent: 'emerald',
+              icon: <Layers className="h-3.5 w-3.5" aria-hidden="true" />,
+              label: `Skills (${enabledCount})`,
+            },
+            {
+              value: 'settings',
+              accent: 'emerald',
+              icon: <Settings2 className="h-3.5 w-3.5" aria-hidden="true" />,
+              label: isZh ? 'API & 券商' : 'API & Broker',
+            },
+          ]}
+        />
       </div>
 
       {/* TAB 1: CHAT */}
       {tab === 'chat' && (
         <div className="flex min-h-0 flex-1 flex-col">
           {/* Context + Quick Skill Commands */}
-          <div className="border-b border-[#141b26] bg-[#090d14] px-3 py-2">
-            <div className="mb-1.5 flex items-center justify-between text-[10.5px] text-[#7c8799]">
+          <div className="border-b border-white/[0.06] bg-white/[0.015] px-3.5 py-2.5">
+            <div className="mb-2 flex items-center justify-between text-[10.5px] text-[#8896aa]">
               <span className="font-mono">
-                {isZh ? '当前标的' : 'Context'}: <strong className="text-[#d9e1ec]">{sym}</strong>
+                {isZh ? '当前标的' : 'Context'}: <strong className="text-white">{sym}</strong>
               </span>
-              <span className="font-mono text-[#16c784]">
+              <span className="rounded-full border border-[#16c784]/25 bg-[#16c784]/10 px-2 py-0.5 font-mono text-[10px] text-[#34e3a0]">
                 {brokerCfg?.mode === 'alpaca_paper' ? 'Alpaca Paper' : 'Local Paper'}
               </span>
             </div>
@@ -516,9 +519,9 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({
                   type="button"
                   onClick={() => handleSend(chip.cmd)}
                   disabled={sending}
-                  className="flex items-center gap-1 rounded-full border border-[#1f2938] bg-[#0e1420] px-2.5 py-0.5 font-mono text-[10.5px] text-[#b9c4d4] transition-colors hover:border-[#16c784]/60 hover:text-[#16c784] disabled:opacity-50"
+                  className="liquid-pill flex items-center gap-1 rounded-full px-2.5 py-1 font-mono text-[10.5px] text-[#c7d3e4] hover:border-[#16c784]/50 hover:text-[#34e3a0] disabled:opacity-50"
                 >
-                  <Play className="h-2.5 w-2.5 text-[#16c784]" aria-hidden="true" />
+                  <Play className="h-2.5 w-2.5 text-[#34e3a0]" aria-hidden="true" />
                   {chip.label}
                 </button>
               ))}
@@ -526,11 +529,11 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({
           </div>
 
           {/* Messages */}
-          <div aria-live="polite" className="flex-1 space-y-3 overflow-y-auto px-3.5 py-3">
+          <div aria-live="polite" className="flex-1 space-y-3 overflow-y-auto px-3.5 py-3.5">
             {messages.length === 0 && (
-              <div className="rounded-xl border border-[#182130] bg-[#0a0f18] p-3.5 text-xs text-[#9aa5b5]">
-                <div className="mb-1.5 flex items-center gap-1.5 font-semibold text-white">
-                  <Activity className="h-4 w-4 text-[#16c784]" />
+              <div className="liquid-card rounded-2xl p-4 text-xs text-[#9aa8be]">
+                <div className="mb-1.5 flex items-center gap-2 font-display text-sm font-semibold text-white">
+                  <Activity className="h-4 w-4 text-[#34e3a0]" />
                   <span>{isZh ? '本地量化 Skill 引擎已就绪' : 'Local Quant Skills Ready'}</span>
                 </div>
                 <p className="leading-relaxed text-[11.5px]">
@@ -538,7 +541,7 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({
                     ? '你可以直接点击上方快捷指令（无需 API Key 即刻运行本地回测、策略对比、组合 VaR 风控与期权 Greeks），或在「API & 券商」填入自己的 OpenAI / DeepSeek / Claude / Gemini / Ollama 密钥，让 AI 自动调用所有 SKILL.md 技能为你研究和教学。'
                     : 'Run deterministic local skills right away via slash commands (/backtest, /compare, /risk, /options) with zero API key — or add your own OpenAI / DeepSeek / Claude / Gemini / Ollama key in API & Broker to let the AI orchestrate all loaded SKILL.md modules.'}
                 </p>
-                <div className="mt-2.5 space-y-1.5">
+                <div className="mt-3 space-y-1.5">
                   {[
                     isZh
                       ? `全面分析 ${sym}：结合基本面/基金成分、技术面指标（均线/RSI/MACD）、最新公开新闻和隐含波动率给出多空视角`
@@ -557,7 +560,7 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({
                       key={prompt}
                       type="button"
                       onClick={() => handleSend(prompt)}
-                      className="block w-full rounded-lg border border-[#1a2333] bg-[#0d131e] px-2.5 py-2 text-left text-[11px] text-[#c3ccd8] transition-colors hover:border-[#16c784]/50 hover:text-white"
+                      className="block w-full rounded-xl border border-white/[0.07] bg-white/[0.03] px-3 py-2 text-left text-[11px] text-[#cfd9e8] transition-colors hover:border-[#16c784]/45 hover:bg-white/[0.06] hover:text-white"
                     >
                       “{prompt}”
                     </button>
@@ -579,18 +582,18 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({
                   </div>
                 )}
                 <div
-                  className={`max-w-[92%] whitespace-pre-wrap break-words rounded-xl px-3 py-2 text-xs leading-relaxed ${
+                  className={`max-w-[92%] whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed ${
                     m.role === 'user'
-                      ? 'bg-[#16c784]/18 text-white border border-[#16c784]/35'
+                      ? 'border border-[#16c784]/35 bg-[#16c784]/18 text-white shadow-[inset_0_1px_0_rgba(145,255,211,0.18)]'
                       : m.error
-                        ? 'border border-[#ea3943]/40 bg-[#ea3943]/10 text-[#ffb3b8]'
-                        : 'border border-[#1a2230] bg-[#0d121c] text-[#dce4ef]'
+                        ? 'border border-[#ea3943]/40 bg-[#ea3943]/12 text-[#ffb3b8]'
+                        : 'border border-white/[0.08] bg-white/[0.04] text-[#e2e9f3]'
                   }`}
                 >
                   {m.content}
                 </div>
                 {m.role === 'assistant' && m.model && (
-                  <span className="px-1 font-mono text-[10px] text-[#8491a3]">
+                  <span className="px-1 font-mono text-[10px] text-[#8896aa]">
                     {m.provider} · {m.model} {m.latency_ms ? `· ${m.latency_ms}ms` : ''}
                   </span>
                 )}
@@ -598,23 +601,23 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({
             ))}
 
             {sending && (
-              <div className="flex items-center gap-2 rounded-lg border border-[#182230] bg-[#0b1019] px-3 py-2 text-xs text-[#9aa5b5]">
-                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#16c784]" />
+              <div className="flex items-center gap-2 rounded-2xl border border-white/[0.08] bg-white/[0.035] px-3.5 py-2.5 text-xs text-[#a8b6cb]">
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#34e3a0]" />
                 <span>{isZh ? '正在调用本地量化技能与工具...' : 'Executing quant skills & tools...'}</span>
               </div>
             )}
             <div ref={endRef} />
           </div>
 
-          {/* Input Box */}
+          {/* Floating Liquid Glass Capsule Composer */}
           <form
             onSubmit={(e) => {
               e.preventDefault();
               handleSend();
             }}
-            className="border-t border-[#18202c] bg-[#0a0e16] p-3"
+            className="border-t border-white/[0.07] bg-white/[0.015] p-3"
           >
-            <div className="flex items-end gap-2 rounded-lg border border-[#222c3c] bg-[#06090f] px-2.5 py-2 focus-within:border-[#16c784]/70">
+            <div className="flex items-end gap-2 rounded-2xl border border-white/[0.11] bg-[#06080f]/80 px-3 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] transition-[border-color,box-shadow] duration-200 focus-within:border-[#16c784]/65 focus-within:shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_0_0_3px_rgba(22,199,132,0.12)]">
               <textarea
                 ref={inputRef}
                 rows={2}
@@ -632,13 +635,13 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({
                     ? '输入问题，或用 /analyze QQQ、/backtest NVDA、/risk 零密钥直跑...'
                     : 'Ask anything, or run /analyze QQQ, /backtest NVDA, /risk locally...'
                 }
-                className="max-h-28 flex-1 resize-none bg-transparent text-xs text-white placeholder-[#8491a3] focus:outline-none"
+                className="max-h-28 flex-1 resize-none bg-transparent text-xs text-white placeholder-[#8896aa] focus:outline-none"
               />
               <button
                 type="submit"
                 disabled={sending || !draft.trim()}
                 aria-label={isZh ? '发送' : 'Send'}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#16c784] text-[#040507] transition-opacity hover:opacity-90 disabled:opacity-40"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-[#34e3a0] to-[#16c784] text-[#040609] shadow-[0_6px_16px_-4px_rgba(22,199,132,0.55)] transition-opacity hover:opacity-95 disabled:opacity-35"
               >
                 <Send className="h-3.5 w-3.5" />
               </button>

@@ -581,36 +581,36 @@ export const SimDashboardPage: React.FC<SimDashboardPageProps> = ({
             : portal?.commodities?.losers ?? [];
 
   return (
-    <div className="min-h-screen w-full bg-[#040507] text-[#e6edf3]">
-      {/* 1. Top Header Bar */}
-      <header className="sticky top-0 z-30 border-b border-[#191f2a] bg-[#06080d]/95 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-[1540px] items-center justify-between gap-4 px-5">
+    <div className="gerrards-aurora-canvas min-h-screen w-full text-[#eef2f8]">
+      {/* 1. Floating Translucent Liquid Header Bar */}
+      <header className="liquid-header sticky top-0 z-30">
+        <div className="mx-auto flex h-16 max-w-[1540px] items-center justify-between gap-4 px-5">
           <div className="flex items-center gap-3 shrink-0">
-            <div className="flex items-center gap-2 rounded-md border border-[#16c784]/40 bg-[#16c784]/10 px-2.5 py-1.5">
-              <Wallet className="h-4 w-4 text-[#16c784]" />
+            <div className="liquid-pill-emerald flex items-center gap-2 rounded-2xl px-3 py-1.5">
+              <Wallet className="h-4 w-4 text-[#34e3a0]" />
               <div className="leading-none">
-                <div className="font-mono text-xs font-bold text-[#16c784]">{t('simCenterTitle')}</div>
-                <div className="text-[9px] text-[#7c8798]">SPOT · PERP · OPTIONS</div>
+                <div className="font-display text-xs font-semibold text-[#5bf4bb]">{t('simCenterTitle')}</div>
+                <div className="font-mono text-[9px] text-[#95a4ba]">SPOT · PERP · OPTIONS</div>
               </div>
             </div>
 
-            <nav className="flex items-center rounded-md border border-[#1c222e] bg-[#0a0e14] p-0.5">
+            <nav className="flex items-center rounded-full border border-white/[0.08] bg-white/[0.03] p-0.5 backdrop-blur-md">
               <button
                 type="button"
                 onClick={() => setActiveTab('overview')}
-                className={`flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-semibold transition-colors ${
+                className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
                   activeTab === 'overview'
-                    ? 'bg-[#171f2c] text-white'
-                    : 'text-[#848e9c] hover:text-white'
+                    ? 'bg-white/[0.12] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]'
+                    : 'text-[#8f9eb4] hover:text-white'
                 }`}
               >
-                <Briefcase className="h-3.5 w-3.5 text-[#16c784]" />
+                <Briefcase className="h-3.5 w-3.5 text-[#34e3a0]" />
                 <span>{t('tabAssetOverview')}</span>
               </button>
               <button
                 type="button"
                 onClick={() => setOptionsModalOpen(true)}
-                className="flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-semibold text-sky-400 transition-colors hover:bg-[#171f2c] hover:text-white"
+                className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-sky-300 transition-colors hover:bg-white/[0.08] hover:text-white"
               >
                 <Layers className="h-3.5 w-3.5" />
                 <span>{t('optionsChainNav')}</span>
@@ -618,13 +618,13 @@ export const SimDashboardPage: React.FC<SimDashboardPageProps> = ({
               <button
                 type="button"
                 onClick={() => setActiveTab('tools')}
-                className={`flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-semibold transition-colors ${
+                className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
                   activeTab === 'tools'
-                    ? 'bg-[#171f2c] text-white'
-                    : 'text-[#848e9c] hover:text-white'
+                    ? 'bg-white/[0.12] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]'
+                    : 'text-[#8f9eb4] hover:text-white'
                 }`}
               >
-                <Bot className="h-3.5 w-3.5 text-amber-400" />
+                <Bot className="h-3.5 w-3.5 text-amber-300" />
                 <span>{t('tabSmartTools')}</span>
               </button>
             </nav>
@@ -640,17 +640,17 @@ export const SimDashboardPage: React.FC<SimDashboardPageProps> = ({
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            <div className="hidden xl:flex items-center gap-2 rounded-md border border-[#1f2633] bg-[#0b0f16] px-3 py-1.5 font-mono text-xs tabular-nums">
-              <span className="text-[10px] text-[#7c8798]">{t('availableCash')}</span>
-              <span className="font-bold text-[#16c784]">{formatCurrency(portfolio?.cash)}</span>
+            <div className="hidden xl:flex h-8 items-center gap-2 rounded-full border border-white/[0.09] bg-white/[0.04] px-3.5 font-mono text-xs tabular-nums">
+              <span className="text-[10px] text-[#8896aa]">{t('availableCash')}</span>
+              <span className="font-bold text-[#34e3a0]">{formatCurrency(portfolio?.cash)}</span>
             </div>
 
             <button
               type="button"
               onClick={onOpenMultiChart}
-              className="hidden sm:flex items-center gap-1 rounded-md border border-[#1f2633] bg-[#0d1118] px-2.5 py-1.5 text-xs text-[#b5c0cf] hover:border-[#36445c] hover:text-white"
+              className="liquid-pill hidden sm:flex h-8 items-center gap-1.5 rounded-full px-3 text-xs text-[#cfd9e8] hover:text-white"
             >
-              <LayoutGrid className="h-3.5 w-3.5 text-[#16c784]" />
+              <LayoutGrid className="h-3.5 w-3.5 text-[#34e3a0]" />
               <span>{t('multiChart')}</span>
             </button>
 
@@ -658,7 +658,7 @@ export const SimDashboardPage: React.FC<SimDashboardPageProps> = ({
               type="button"
               onClick={handleReset}
               title={t('reset200k')}
-              className="flex items-center gap-1 rounded-md border border-[#1f2633] bg-[#0d1118] px-2.5 py-1.5 text-xs text-[#9aa5b5] hover:border-amber-500/60 hover:text-amber-400"
+              className="liquid-pill flex h-8 items-center gap-1.5 rounded-full px-3 text-xs text-[#b5c2d4] hover:border-amber-400/50 hover:text-amber-300"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span className="hidden md:inline">{t('reset200k')}</span>
@@ -669,7 +669,7 @@ export const SimDashboardPage: React.FC<SimDashboardPageProps> = ({
             <button
               type="button"
               onClick={onExitSim}
-              className="flex items-center gap-1.5 rounded-md border border-[#ea3943]/50 bg-[#ea3943]/15 px-3 py-1.5 text-xs font-semibold text-[#ea3943] transition-colors hover:bg-[#ea3943] hover:text-white"
+              className="flex h-8 items-center gap-1.5 rounded-full border border-[#ea3943]/45 bg-[#ea3943]/15 px-3 text-xs font-semibold text-[#ff7b83] transition-colors hover:bg-[#ea3943] hover:text-white"
             >
               <LogOut className="h-3.5 w-3.5" />
               <span>{t('exitSim')}</span>
@@ -680,22 +680,22 @@ export const SimDashboardPage: React.FC<SimDashboardPageProps> = ({
 
       {/* ==================== TAB 1: ACCOUNT OVERVIEW ==================== */}
       {activeTab === 'overview' ? (
-        <main className="mx-auto max-w-[1540px] space-y-5 px-5 py-5">
+        <main className="mx-auto max-w-[1540px] space-y-5 px-5 py-6">
           {/* CENTER HERO: LARGE TOTAL EQUITY + REMAINING BALANCE + 5-DAY EQUITY CURVE */}
-          <section className="overflow-hidden rounded-xl border border-[#1e2636] bg-[#080b10] shadow-[0_12px_40px_rgba(0,0,0,0.5)]">
-            <div className="grid grid-cols-1 gap-5 border-b border-[#161c26] p-6 lg:grid-cols-12 lg:items-end">
+          <section className="liquid-glass overflow-hidden rounded-3xl">
+            <div className="grid grid-cols-1 gap-5 border-b border-white/[0.07] p-6 lg:grid-cols-12 lg:items-end">
               <div className="lg:col-span-5 space-y-2">
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#7c8798]">
+                  <span className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#8f9eb4]">
                     {t('totalAccountEquity')}
                   </span>
-                  <span className="rounded bg-[#151c28] px-1.5 py-0.5 font-mono text-[10px] text-[#9aa5b5]">
+                  <span className="rounded-full border border-white/[0.08] bg-white/[0.04] px-2.5 py-0.5 font-mono text-[10px] text-[#b3c0d4]">
                     {t('initial200k')}
                   </span>
                 </div>
 
-                <div className="flex flex-wrap items-baseline gap-3 font-mono tabular-nums">
-                  <span className="text-4xl sm:text-5xl font-bold tracking-tight text-white">
+                <div className="flex flex-wrap items-baseline gap-3 tabular-nums">
+                  <span className="font-display text-4xl sm:text-5xl font-semibold tracking-tight text-metallic">
                     {formatCurrency(portfolio?.total_equity ?? 200000)}
                   </span>
                   <span

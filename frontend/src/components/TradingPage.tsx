@@ -47,6 +47,7 @@ import {
 import { AssetNewsPanel } from './AssetNewsPanel';
 import { CompanyProfile } from './CompanyProfile';
 import { KLineChart } from './KLineChart';
+import { LiquidSegmentedTabs } from './LiquidPrimitives';
 import { OrderBook } from './OrderBook';
 import { OrderPanel } from './OrderPanel';
 import { SearchBar } from './SearchBar';
@@ -473,75 +474,61 @@ export const TradingPage: React.FC<TradingPageProps> = ({
   const thSchedule = isZh ? th?.schedule : th?.schedule_en || th?.schedule;
 
   return (
-    <div className="flex h-screen w-screen flex-col overflow-hidden bg-[#040507] text-[#e6edf3]">
-      {/* 1. Top Navigation Bar */}
-      <header className="flex h-11 shrink-0 items-center justify-between border-b border-[#191f2a] bg-[#070a0f] px-3">
+    <div className="flex h-screen w-screen flex-col overflow-hidden bg-[#050609] text-[#eef2f8]">
+      {/* 1. Translucent Liquid Top Navigation Bar */}
+      <header className="liquid-header flex h-12 shrink-0 items-center justify-between px-3.5">
         <div className="flex items-center gap-2.5">
           <button
             type="button"
             onClick={onBackHome}
-            className="flex items-center gap-1.5 rounded border border-[#1f2633] bg-[#0d1118] px-2.5 py-1 text-xs font-medium text-[#b5c0cf] transition-colors hover:border-[#16c784]/60 hover:text-white"
+            className="liquid-pill flex h-7 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-[#cfd9e8] hover:text-white"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>{paperTradingMode ? t('simOverview') : t('portal')}</span>
           </button>
 
-          {/* Top-level Mode Switcher: Chart/Trade vs Company Profile */}
-          <nav className="flex items-center rounded-md border border-[#1c222e] bg-[#0b0e14] p-0.5">
-            <button
-              type="button"
-              onClick={() => setActiveTab('trade')}
-              className={`flex items-center gap-1.5 rounded px-3 py-1 text-xs font-semibold transition-colors ${
-                activeTab === 'trade'
-                  ? 'bg-[#171f2c] text-[#16c784]'
-                  : 'text-[#848e9c] hover:text-white'
-              }`}
-            >
-              <CandlestickChart className="h-3.5 w-3.5" />
-              <span>{paperTradingMode ? t('tabPaperTrade') : t('tabMarketChart')}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('profile')}
-              className={`flex items-center gap-1.5 rounded px-3 py-1 text-xs font-semibold transition-colors ${
-                activeTab === 'profile'
-                  ? 'bg-[#171f2c] text-[#16c784]'
-                  : 'text-[#848e9c] hover:text-white'
-              }`}
-            >
-              {profile?.is_etf ? (
-                <PieChart className="h-3.5 w-3.5" />
-              ) : (
-                <Building2 className="h-3.5 w-3.5" />
-              )}
-              <span>
-                {profile?.is_etf
+          {/* Top-level Mode Switcher with Apple Spring Capsule Glide */}
+          <LiquidSegmentedTabs
+            layoutId="trading-view-tabs"
+            ariaLabel="Asset workspace view"
+            value={activeTab}
+            onChange={setActiveTab}
+            options={[
+              {
+                value: 'trade',
+                accent: 'emerald',
+                icon: <CandlestickChart className="h-3.5 w-3.5" />,
+                label: paperTradingMode ? t('tabPaperTrade') : t('tabMarketChart'),
+              },
+              {
+                value: 'profile',
+                accent: 'emerald',
+                icon: profile?.is_etf ? (
+                  <PieChart className="h-3.5 w-3.5" />
+                ) : (
+                  <Building2 className="h-3.5 w-3.5" />
+                ),
+                label: profile?.is_etf
                   ? isZh
                     ? '基金构成'
                     : 'Holdings'
-                  : t('tabCompanyProfile')}
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('news')}
-              className={`flex items-center gap-1.5 rounded px-3 py-1 text-xs font-semibold transition-colors ${
-                activeTab === 'news'
-                  ? 'bg-[#171f2c] text-[#16c784]'
-                  : 'text-[#848e9c] hover:text-white'
-              }`}
-            >
-              <Newspaper className="h-3.5 w-3.5" />
-              <span>{isZh ? '公开新闻' : 'News'}</span>
-            </button>
-          </nav>
+                  : t('tabCompanyProfile'),
+              },
+              {
+                value: 'news',
+                accent: 'emerald',
+                icon: <Newspaper className="h-3.5 w-3.5" />,
+                label: isZh ? '公开新闻' : 'News',
+              },
+            ]}
+          />
 
           <button
             type="button"
             onClick={onOpenMultiChart}
-            className="hidden sm:flex items-center gap-1.5 rounded border border-[#1c222e] bg-[#0b0e14] px-2.5 py-1 text-xs text-[#9aa5b5] transition-colors hover:border-[#303b4f] hover:text-white"
+            className="liquid-pill hidden sm:flex h-7 items-center gap-1.5 rounded-full px-2.5 text-xs text-[#b5c2d4] hover:text-white"
           >
-            <LayoutGrid className="h-3.5 w-3.5 text-[#16c784]" />
+            <LayoutGrid className="h-3.5 w-3.5 text-[#34e3a0]" />
             <span>{t('multiChart')}</span>
           </button>
         </div>
@@ -555,12 +542,12 @@ export const TradingPage: React.FC<TradingPageProps> = ({
             compact
           />
           {paperTradingMode && portfolio && (
-            <div className="hidden lg:flex items-center gap-2.5 rounded border border-[#16c784]/35 bg-[#16c784]/10 px-2.5 py-1 font-mono text-[11px] tabular-nums">
+            <div className="hidden lg:flex h-7 items-center gap-2.5 rounded-full border border-[#16c784]/35 bg-[#16c784]/12 px-3 font-mono text-[11px] tabular-nums shadow-[inset_0_1px_0_rgba(145,255,211,0.18)]">
               <span>
                 <span className="text-[#8be9c2]">{t('availableCash')} </span>
                 <span className="font-bold text-white">{formatCurrency(portfolio.cash)}</span>
               </span>
-              <span className="text-[#2b374b]">|</span>
+              <span className="text-white/15">|</span>
               <span className="hidden xl:inline">
                 <span className="text-[#8be9c2]">{t('totalEquity')} </span>
                 <span className="font-semibold text-white">
@@ -573,10 +560,10 @@ export const TradingPage: React.FC<TradingPageProps> = ({
           <button
             type="button"
             onClick={onTogglePaperTrading}
-            className={`flex items-center gap-1.5 rounded border px-2.5 py-1 text-xs font-semibold transition-colors ${
+            className={`flex h-7 items-center gap-1.5 rounded-full px-3 text-xs font-medium ${
               paperTradingMode
-                ? 'border-[#ea3943]/50 bg-[#ea3943]/15 text-[#ea3943] hover:bg-[#ea3943]/25'
-                : 'border-[#242c3b] bg-[#0e131b] text-[#d6dde6] hover:border-[#16c784]/70 hover:text-[#16c784]'
+                ? 'border border-[#ea3943]/45 bg-[#ea3943]/15 text-[#ff7b83] hover:bg-[#ea3943]/25'
+                : 'liquid-pill text-[#dde6f3] hover:text-white'
             }`}
           >
             {paperTradingMode ? (
@@ -586,7 +573,7 @@ export const TradingPage: React.FC<TradingPageProps> = ({
               </>
             ) : (
               <>
-                <Wallet className="h-3.5 w-3.5 text-[#16c784]" />
+                <Wallet className="h-3.5 w-3.5 text-[#34e3a0]" />
                 <span>{t('paperTrading')}</span>
               </>
             )}
@@ -596,38 +583,38 @@ export const TradingPage: React.FC<TradingPageProps> = ({
         </div>
       </header>
 
-      {/* 2. Ticker Key Metrics Header Strip */}
-      <div className="flex h-12 shrink-0 items-center justify-between gap-4 border-b border-[#191f2a] bg-[#090c12] px-4 overflow-x-auto">
+      {/* 2. Ticker Key Metrics Header Strip (Clean & Distraction-Free Over K-Lines) */}
+      <div className="flex min-h-[52px] shrink-0 items-center justify-between gap-4 border-b border-white/[0.07] bg-[#080b12]/90 px-4 py-1.5 backdrop-blur-md overflow-x-auto">
         <div className="flex items-center gap-4 shrink-0">
           <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={() => onToggleWatchlist(symbol)}
               title={inWatchlist ? t('removeWatchlist') : t('addWatchlist')}
-              className="text-[#6b7688] transition-colors hover:text-amber-400"
+              className="text-[#7e8ca3] transition-colors hover:text-amber-300"
             >
               <Star
-                className={`h-4 w-4 ${inWatchlist ? 'fill-amber-400 text-amber-400' : ''}`}
+                className={`h-4 w-4 ${inWatchlist ? 'fill-amber-300 text-amber-300' : ''}`}
               />
             </button>
             <div>
               <div className="flex items-center gap-2">
-                <span className="font-mono text-base font-bold tracking-tight text-white">
+                <span className="font-display text-base font-bold tracking-tight text-white">
                   {symbol}
                 </span>
-                <span className="rounded bg-[#151b26] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#9aa5b5]">
+                <span className="rounded-full border border-white/[0.08] bg-white/[0.05] px-2 py-0.5 font-mono text-[10px] font-medium text-[#b3c0d4]">
                   {profile?.is_etf
                     ? 'ETF'
                     : (activeQuote?.exchange ?? (assetType === 'crypto' ? 'BINANCE' : 'US'))}
                 </span>
               </div>
-              <div className="text-[11px] text-[#7c8798] leading-tight">
+              <div className="text-[11px] text-[#8896aa] leading-tight">
                 {activeQuote ? formatAssetName(activeQuote) : symbol}
               </div>
             </div>
           </div>
 
-          <div className="h-7 w-px bg-[#1c222e]" />
+          <div className="h-7 w-px bg-white/[0.08]" />
 
           {/* Last Price & Change */}
           <div className="flex items-baseline gap-2.5 font-mono tabular-nums">

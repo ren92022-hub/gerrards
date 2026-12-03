@@ -9,6 +9,8 @@ Gerrard's is released under the **MIT License** (see `LICENSE`). This software i
 - **Tailwind CSS** — MIT License (Tailwind Labs, Inc.)
 - **TradingView Lightweight Charts (`lightweight-charts`)** — Apache License, Version 2.0 (`http://www.apache.org/licenses/LICENSE-2.0`). Copyright 2023 TradingView, Inc. (`https://www.tradingview.com/`). Default chart attribution is preserved and distributed unmodified under the terms of the Apache License 2.0.
 - **Lucide Icons (`lucide-react`)** — ISC License (Lucide Contributors)
+- **Motion (`motion` / `motion/react`)** — MIT License (Framer B.V. & Motion Contributors)
+- **Sonner (`sonner`)** — MIT License (Emil Kowalski)
 
 ## Backend & Desktop Open-Source Libraries
 - **Starlette** — BSD-3-Clause License (Encode OSS Ltd.)
